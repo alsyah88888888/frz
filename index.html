@@ -6,174 +6,157 @@
     <title>Fortune Reef Zona - Global FMCG Distribution</title>
     <link rel="icon" href="image/Logo.png" type="image/png" />
 
-    <!-- SEO Meta Tags -->
     <meta name="description" content="Fortune Reef Zona provides global FMCG distribution with a sustainability focus. We offer instant delivery, no minimum orders, and lowest prices for internationally exported goods." />
     <meta name="keywords" content="FMCG, global distribution, export, eco-conscious delivery, wholesale, consumer goods, Indonesia export, B2B wholesale" />
     <meta name="author" content="Fortune Reef Zona" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.fortunereefzona.com/" />
 
-    <!-- Open Graph / WhatsApp / Facebook / LinkedIn -->
     <meta property="og:title" content="Fortune Reef Zona - Global FMCG Distribution" />
     <meta property="og:description" content="Your trusted partner for wholesale FMCG export and eco-conscious global distribution." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.fortunereefzona.com/" />
     <meta property="og:image" content="https://www.fortunereefzona.com/image/brand/unilever.png" />
-    
-    <!-- Security / Prevent framing & XSS (Basic) -->
+
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <link rel="stylesheet" href="style.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
-    />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200..900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="redesign.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+    <script type="module" src="redesign.js"></script>
   </head>
-  <body>
-    <div id="main-navbar"></div>
+  <body data-nav="dark">
+    <div id="site-nav"></div>
 
-    <header id="home" class="hero">
-      <div class="hero-content">
-        <h1>Global Goods Local Good <br />Sustainably Delivered Your Needs</h1>
-        <p>Global FMCG Distribution with a Sustainability Focus</p>
-        <div style="margin-top: 25px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-          <a href="products.html" class="hero-btn" style="text-decoration: none; padding: 12px 28px; background: #008cff; color: #fff; border-radius: 30px; font-weight: 700; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0, 140, 255, 0.4); transition: transform 0.2s;">
-            <i class="fas fa-boxes"></i> Explore Products
-          </a>
-          <a href="flipbook.html" class="hero-btn" style="text-decoration: none; padding: 12px 28px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(8px); border: 1.5px solid rgba(255, 255, 255, 0.6); color: #fff; border-radius: 30px; font-weight: 700; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.2s, background 0.2s;">
-            <i class="fas fa-book-open"></i> Buka Katalog Flipbook
-          </a>
+    <main id="main">
+      <header class="hero" id="top">
+        <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-vignette" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <span class="eyebrow" style="color:#00b3a4">Global FMCG Distribution</span>
+          <h1>
+            <span class="line"><span>Global Goods,</span></span>
+            <span class="line"><span>Local Good.</span></span>
+          </h1>
+          <p class="hero-sub">Sustainably delivered. Global FMCG distribution with a sustainability focus, for businesses that want quality at the lowest price.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="products.html"><i class="fas fa-boxes"></i> Explore Products</a>
+            <a class="btn btn-ghost" href="flipbook.html"><i class="fas fa-book-open"></i> Buka Katalog Flipbook</a>
+          </div>
+        </div>
+        <div class="scroll-cue" aria-hidden="true">Scroll</div>
+      </header>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Instant Delivery</span><span>No Minimum Order</span><span>Lowest Price</span><span>Eco-Conscious Delivery</span>
+          <span>Instant Delivery</span><span>No Minimum Order</span><span>Lowest Price</span><span>Eco-Conscious Delivery</span>
         </div>
       </div>
-    </header>
 
-    <section class="overview">
-      <div class="container">
-        <h2 class="section-title">Our Core Strengths</h2>
-        <div class="strengths-grid">
-          <div class="strength-card">
-            <div class="card-icon">
-              <i class="fas fa-shipping-fast"></i>
+      <section class="section">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Our Core Strengths</span>
+            <h2 class="section-title">Dibangun untuk kecepatan, harga, dan dampak.</h2>
+          </div>
+          <div class="grid-3 stagger-group">
+            <div class="tilt" data-tilt>
+              <div class="tilt-glare"></div>
+              <div class="tilt-icon"><i class="fas fa-shipping-fast"></i></div>
+              <h3>Instant Delivery</h3>
+              <p>Efficient instant delivery for short distances.</p>
             </div>
-            <h3 class="card-title">Instant Delivery</h3>
-            <p class="card-description">
-              Efficient instant delivery for short distances.
-            </p>
-          </div>
-
-          <div class="strength-card">
-            <div class="card-icon">
-              <i class="fas fa-box-open"></i>
+            <div class="tilt" data-tilt>
+              <div class="tilt-glare"></div>
+              <div class="tilt-icon"><i class="fas fa-box-open"></i></div>
+              <h3>No Minimum Order</h3>
+              <p>There is no minimum quantity limit to support all business scales.</p>
             </div>
-            <h3 class="card-title">No Minimum Order</h3>
-            <p class="card-description">
-              There is no minimum quantity limit to support all business scales.
-            </p>
-          </div>
-
-          <div class="strength-card">
-            <div class="card-icon">
-              <i class="fas fa-tags"></i>
+            <div class="tilt" data-tilt>
+              <div class="tilt-glare"></div>
+              <div class="tilt-icon"><i class="fas fa-tags"></i></div>
+              <h3>Lowest Price</h3>
+              <p>Competitive pricing to ensure our partners' profitability.</p>
             </div>
-            <h3 class="card-title">Lowest Price</h3>
-            <p class="card-description">
-              Competitive pricing to ensure our partners' profitability.
-            </p>
           </div>
+        </div>
+      </section>
 
-          <div class="strength-card highlight-card">
-            <div class="card-icon">
-              <i class="fas fa-leaf"></i>
+      <section class="story" aria-label="Cerita perusahaan">
+        <div class="story-wrap">
+          <div class="story-canvas-wrap">
+            <canvas class="story-canvas" aria-hidden="true"></canvas>
+          </div>
+          <div class="story-steps">
+            <div class="story-step is-active">
+              <div class="num">01 — SOURCE</div>
+              <h2>Dari sumber terbaik.</h2>
+              <p>Kami bekerja langsung dengan produsen global dan menghadirkan produk yang mungkin belum tersedia di pasar lokal Anda.</p>
             </div>
-            <h3 class="card-title">Eco-Conscious Delivery</h3>
-            <p class="card-description">
-              <span class="highlight-text"
-                >Protect the Planet with Every Purchase</span
-              >
-            </p>
+            <div class="story-step">
+              <div class="num">02 — MOVE</div>
+              <h2>Bergerak dengan efisien.</h2>
+              <p>Pengiriman cepat untuk jarak dekat dan rantai pasok yang dioptimalkan untuk menekan jejak lingkungan di setiap langkah.</p>
+            </div>
+            <div class="story-step">
+              <div class="num">03 — RETURN</div>
+              <h2>Kembali ke komunitas.</h2>
+              <p>Ekonomi sirkular kami mengurangi limbah dan membuka peluang bagi masyarakat yang kurang terlayani.</p>
+            </div>
           </div>
+          <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="stat-section">
-      <div class="stat-container">
-        <div class="stat-item">
-          <i class="fa-solid fa-boxes icon"></i>
-          <h2 class="counter" data-target="818">0</h2>
-          <p>Products</p>
+      <section class="section">
+        <div class="container">
+          <div class="stats stagger-group">
+            <div class="stat"><div class="num" data-count="818">0</div><div class="label">Products</div></div>
+            <div class="stat"><div class="num" data-count="887">0</div><div class="label">Happy Clients</div></div>
+            <div class="stat"><div class="num" data-count="900">0</div><div class="label">Sales</div></div>
+            <div class="stat"><div class="num" data-count="561">0</div><div class="label">Project Hours</div></div>
+          </div>
         </div>
-        <div class="stat-item">
-          <i class="fa-solid fa-users icon"></i>
-          <h2 class="counter" data-target="887">0</h2>
-          <p>Happy Clients</p>
-        </div>
-        <div class="stat-item">
-          <i class="fa-solid fa-cart-shopping icon"></i>
-          <h2 class="counter" data-target="900">0</h2>
-          <p>Sales</p>
-        </div>
-        <div class="stat-item">
-          <i class="fa-solid fa-clock icon"></i>
-          <h2 class="counter" data-target="561">0</h2>
-          <p>Project Hours</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="brand-section">
-      <h2 class="brand-title">Products Line Up</h2>
-      <div class="swiper brandSwiper">
-        <div class="swiper-wrapper">
-          <div class="swiper-slide">
-            <img
-              src="image/brand/Wings_(Indonesian_company)_logo.svg.png"
-              alt="wings"
-            />
+      <section class="section" style="padding-top:0">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Products Line Up</span>
+            <h2 class="section-title">Brand yang sudah kami distribusikan.</h2>
           </div>
-          <div class="swiper-slide">
-            <img src="image/brand/unilever.png" alt="Unilever" />
-          </div>
-          <div class="swiper-slide">
-            <img src="image/brand/procter-and-gamble.png" alt="P&G" />
-          </div>
-          <div class="swiper-slide">
-            <img src="image/brand/nestle.png" alt="Nestle" />
-          </div>
-          <div class="swiper-slide">
-            <img src="image/brand/j&j.png" alt="J&J" />
-          </div>
-          <div class="swiper-slide">
-            <img src="image/brand/colgate.png" alt="Colgate" />
+          <div class="logos stagger-group">
+            <div class="logo-chip"><img src="image/brand/Wings_(Indonesian_company)_logo.svg.png" alt="Wings" /></div>
+            <div class="logo-chip"><img src="image/brand/unilever.png" alt="Unilever" /></div>
+            <div class="logo-chip"><img src="image/brand/procter-and-gamble.png" alt="P&G" /></div>
+            <div class="logo-chip"><img src="image/brand/nestle.png" alt="Nestle" /></div>
+            <div class="logo-chip"><img src="image/brand/j&amp;j.png" alt="J&amp;J" /></div>
+            <div class="logo-chip"><img src="image/brand/colgate.png" alt="Colgate" /></div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <footer id="main-footer" class="main-footer"></footer>
+      <section class="section" style="padding-top:0">
+        <div class="container">
+          <div class="cta-band reveal">
+            <canvas class="canvas-cta" aria-hidden="true" style="display:none"></canvas>
+            <div>
+              <h2>Siap menjelajahi katalog kami?</h2>
+              <p>Lihat ratusan produk FMCG siap ekspor, lengkap dengan kategori dan pencarian.</p>
+            </div>
+            <a class="btn btn-dark" href="products.html"><i class="fas fa-arrow-right"></i> Lihat Produk</a>
+          </div>
+        </div>
+      </section>
+    </main>
 
-    <!-- cookies not yet -->
-    <div id="cookie-banner" class="cookie-banner">
-      <div class="cookie-content">
-        <p>
-          Kami menggunakan cookie untuk meningkatkan pengalaman Anda di situs
-          kami. Dengan melanjutkan, Anda menyetujui penggunaan cookie kami.
-          <a href="#">Kebijakan Privasi</a>
-        </p>
-        <button id="accept-cookies" class="btn-cookies">Setuju</button>
-      </div>
-    </div>
-
-    <script src="script.js"></script>
+    <div id="site-footer"></div>
   </body>
 </html>

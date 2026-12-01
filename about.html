@@ -1,52 +1,65 @@
 <!doctype html>
 <html lang="id">
-  <hehead>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fortune Reef Zona - Home</title>
-    <link rel="stylesheet" href="style.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
-    />
+    <title>About - Fortune Reef Zona</title>
+    <meta name="description" content="Fortune Reef Zona (FRZ) mengintegrasikan keberlanjutan di setiap bagian operasi FMCG kami." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.fortunereefzona.com/about.html" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap"
-      rel="stylesheet"
-    />
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200..900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="redesign.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+    <script type="module" src="redesign.js"></script>
   </head>
-  <body>
-    <div id="main-navbar"></div>
-    <header class="hero-about">
-      <div class="hero-content">
-        <h1>About</h1>
-        <div class="underline"></div>
-      </div>
-    </header>
+  <body data-nav="dark">
+    <div id="site-nav"></div>
 
-    <section class="about-description">
-      <div class="container">
-        <p>
-          Fortune Reef Zona (FRZ) is a stand out part of the FMCG industry, as we integrate sustainability in every part of our operations. From implementing responsible practices and energy-efficient systems, every exported product is carefully optimized to minimize its environmental footprint.
+    <main id="main">
+      <header class="page-hero">
+        <canvas class="canvas-bg" aria-hidden="true"></canvas>
+        <div class="container">
+          <span class="eyebrow">About</span>
+          <h1>About</h1>
+          <p>Profitabilitas dan tujuan bisa berjalan bersama.</p>
+        </div>
+      </header>
 
-        </p>
-        <p>
-          We pride ourselves with the mission of prioritizing consumer satisfaction all around the world. This is why we chose to collaborate directly with consumers in global markets to provide products that might not be locally available.
+      <section class="section">
+        <div class="container">
+          <p class="about-lines" data-words>
+            Fortune Reef Zona (FRZ) is a stand out part of the FMCG industry, as we integrate sustainability in every part of our operations. From implementing responsible practices and energy-efficient systems, every exported product is carefully optimized to minimize its environmental footprint.
+          </p>
 
-        </p>
-        <p>
-          FRZ also implements circular economy principles into its supply chain, which effectively reduces waste and creates opportunities for underserved populations. This aligns with our belief that profitability and purpose can coexist in harmony.
-        </p>
-      </div>
-    </section>
+          <div class="about-cols stagger-group">
+            <div class="about-col">
+              <div class="n">01</div>
+              <h3>Consumer First</h3>
+              <p>We pride ourselves on prioritizing consumer satisfaction all around the world, collaborating directly with consumers in global markets to provide products that might not be locally available.</p>
+            </div>
+            <div class="about-col">
+              <div class="n">02</div>
+              <h3>Circular Economy</h3>
+              <p>FRZ implements circular economy principles into its supply chain, which reduces waste and creates opportunities for underserved populations.</p>
+            </div>
+            <div class="about-col">
+              <div class="n">03</div>
+              <h3>Purpose + Profit</h3>
+              <p>We believe that profitability and purpose can coexist in harmony. Sustainability is part of how we work, not an add-on.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
 
-    <footer id="main-footer" class="main-footer"></footer>
-    <script src="script.js"></script>
+    <div id="site-footer"></div>
   </body>
 </html>
