@@ -1,72 +1,37 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Our Products - Fortune Reef Zona</title>
-
-    <meta name="description" content="Explore our extensive catalog of globally recognized FMCG products ready for international export. Find premium sauces, coffee, plant milks, and home care items." />
-    <meta name="keywords" content="FMCG catalog, export products, wholesale products Indonesia, ABC sauces, Wings Group distributors, wholesale coffee, B2B goods" />
+    <title>Products | Fortune Reef Zona</title>
+    <meta name="description" content="Explore our catalog of FMCG products ready for international export: food, beverages, snacks, personal care and home care." />
     <meta name="author" content="Fortune Reef Zona" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.fortunereefzona.com/products.html" />
-
-    <meta property="og:title" content="Our Export Catalog - Fortune Reef Zona" />
-    <meta property="og:description" content="Discover out top-tier FMCG export products including instant delivery options and highly competitive pricing." />
+    <meta property="og:title" content="Products | Fortune Reef Zona" />
+    <meta property="og:description" content="Explore our catalog of FMCG products ready for international export: food, beverages, snacks, personal care and home care." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.fortunereefzona.com/products.html" />
-    <meta property="og:image" content="https://www.fortunereefzona.com/image/brand/unilever.png" />
-
-    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-
+    <meta property="og:image" content="https://www.fortunereefzona.com/image/header/2.jpg" />
+    <link rel="icon" href="image/Logo.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200..900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,400&family=Zalando+Sans+Expanded:wght@400..800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
     <link rel="stylesheet" href="redesign.css" />
-
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
     <script type="module" src="redesign.js"></script>
   </head>
-  <body data-nav="dark">
+  <body class="on-dark">
     <div id="site-nav"></div>
-
     <main id="main">
-      <header class="page-hero">
-        <div class="container">
-          <span class="eyebrow">Export Catalog</span>
-          <h1>Our Products</h1>
-          <p>Produk FMCG siap ekspor dengan pengiriman cepat dan harga paling kompetitif. Cari produk atau pilih kategori.</p>
-        </div>
-      </header>
 
-      <section class="section" style="padding-top: 60px">
-        <div class="container">
-          <div class="toolbar">
-            <div class="chips" id="chips" role="group" aria-label="Filter kategori">
-              <button class="chip" aria-pressed="true" data-cat="All">Semua</button>
-            </div>
-            <label class="search">
-              <i class="fas fa-search" aria-hidden="true"></i>
-              <span class="sr-only" style="position:absolute;left:-9999px">Cari produk</span>
-              <input id="search" type="search" placeholder="Cari produk atau kategori..." autocomplete="off" />
-            </label>
-          </div>
-
-          <p class="product-count" id="product-count" aria-live="polite">Memuat produk...</p>
-
-          <div class="product-grid" id="product-grid"></div>
-          <p class="empty" id="empty">Produk tidak ditemukan. Coba kata kunci lain.</p>
-
-          <div class="load-more">
-            <button class="btn btn-dark" id="load-more" hidden>Muat lebih banyak</button>
-          </div>
-        </div>
-      </section>
+<header class="page-hero"><div class="container"><h1>Products</h1><p>Search our online range, then ask for a wholesale price on WhatsApp or by email. For carton data and container loading, open the 2026 catalogue.</p><div class="btns"><a class="btn btn-orange" href="flipbook.html"><i class="fas fa-book-open"></i>Open flipbook catalogue</a></div></div></header>
+<section class="section" style="padding-top:48px"><div class="container"><div class="tools"><label class="search"><i class="fas fa-search"></i><span class="sr-only">Search products</span><input id="search" type="search" placeholder="Search products" autocomplete="off" /></label><button class="btn btn-line" id="view" aria-pressed="false"><i class="fas fa-list"></i>List view</button><button class="btn btn-line" id="print"><i class="fas fa-print"></i>Print list</button></div><div class="chips" id="chips" role="group" aria-label="Filter by category"></div><p class="count" id="count" aria-live="polite">Loading products</p><div class="grid" id="grid"></div><div class="more"><button class="btn btn-primary" id="more" hidden>Load more products</button></div></div></section><section class="cta section"><div class="container" data-in><h2>Tell us what you need. We’ll quote it.</h2><p>Send your product list, destination and quantity. There is no minimum order, and prices are available on request.</p><div class="btns"><a class="btn btn-orange" data-wa=""><i class="fab fa-whatsapp"></i>WhatsApp us</a><a class="btn btn-light" data-mail="Quotation request"><i class="fas fa-envelope"></i>Send an email</a></div></div></section>
     </main>
-
     <div id="site-footer"></div>
+    <div class="print-only"></div>
   </body>
 </html>
