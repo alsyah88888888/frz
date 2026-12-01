@@ -278,8 +278,7 @@ function initHero() {
   if (gsap && !reduceMotion) {
     // Intro: panels rise in one after another, title lines slide up
     gsap.from(panels, {
-      opacity: 0, y: 80, rotateX: -18, transformPerspective: 1200, transformOrigin: "50% 100%",
-      duration: 1.3, ease: "power4.out", stagger: 0.14, delay: 0.1,
+      opacity: 0, y: 60, duration: 1.2, ease: "power3.out", stagger: 0.12, delay: 0.1, clearProps: "transform",
     });
     gsap.from(".title-left .small, .title-left .big, .title-right, .kicker-top", {
       opacity: 0, y: 40, duration: 1.1, ease: "power3.out", stagger: 0.1, delay: 0.5,
@@ -289,36 +288,20 @@ function initHero() {
 
   if (ScrollTrigger && !reduceMotion) {
     // Each panel drifts at its own depth and tilts in 3D as the hero scrolls away
+    // Panels only drift vertically with scroll, so they stay straight at rest
     panels.forEach((el) => {
       const depth = Number(el.dataset.depth || 1);
-      gsap.to(el, {
-        yPercent: -10 * depth,
-        rotateY: depth > 1 ? -8 : 6,
-        rotateX: 4,
-        transformPerspective: 1400,
-        ease: "none",
+      gsap.fromTo(el, { yPercent: 0 }, {
+        yPercent: -8 * depth, ease: "none",
         scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true },
       });
     });
-    gsap.to(".title-left, .title-right", {
+    gsap.to(".title-left, .title-right, .kicker-top", {
       yPercent: -25, opacity: 0.15, ease: "none",
       scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true },
     });
   }
 
-  // Pointer parallax on desktop: panels lean toward the cursor
-  if (!reduceMotion && !isMobile) {
-    stage.addEventListener("pointermove", (e) => {
-      const r = stage.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      panels.forEach((el) => {
-        const d = Number(el.dataset.depth || 1) * 10;
-        el.style.translate = `${x * d}px ${y * d}px`;
-      });
-    });
-    stage.addEventListener("pointerleave", () => panels.forEach((el) => (el.style.translate = "")));
-  }
 }
 
 /* ---------- Inner-page banners: light ambient 3D ---------- */
