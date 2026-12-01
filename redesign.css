@@ -143,6 +143,31 @@ p { margin: 0 0 1em; color: var(--ink-soft); }
 .p-truck { left: 33.5%; top: 42%; width: 22.5%; height: 46%; z-index: 4; }
 .p-ship { left: 63.4%; top: 15.4%; width: 18.75%; height: 69%; z-index: 1; }
 
+/* Floating FMCG product cutouts around the collage */
+.float {
+  position: absolute; z-index: 3; height: auto; pointer-events: none;
+  filter: drop-shadow(0 18px 24px rgba(8, 20, 40, 0.28));
+  animation: bob 6s ease-in-out infinite;
+}
+.f-kitkat   { left: 2.5%;  top: 22%;   width: 9%;  rotate: -8deg; }
+.f-excelso  { left: 6%;    top: 51%;   width: 7.2%; rotate: 4deg; animation-delay: -1.5s; }
+.f-abc      { left: 88%;   top: 16%;   width: 5.6%; rotate: 6deg; animation-delay: -3s; }
+.f-sogood   { left: 85%;   top: 46%;   width: 7.4%; rotate: -5deg; animation-delay: -2s; }
+.f-banana   { left: 84.5%; top: 70%;   width: 8.4%; rotate: 3deg; animation-delay: -4s; }
+.f-almond   { left: 90.5%; top: 31%;   width: 6.2%; rotate: -3deg; animation-delay: -5s; }
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+.fmcg-pill {
+  position: absolute; left: 22%; top: 57%; margin: 0; z-index: 6; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 0.5em; padding: 0.7cqw 1.4cqw;
+  background: #fff; color: var(--ink); border-radius: 999px; font-weight: 800;
+  font-size: 1.05cqw; box-shadow: 0 12px 30px rgba(8, 20, 40, 0.18);
+}
+.fmcg-pill i { color: var(--sea); font-size: 1.3em; }
+
 /* Headline sits outside the panel so it is never clipped */
 .kicker-top {
   position: absolute; left: 30%; width: 42.2%; top: 4.6%; margin: 0; z-index: 3;
@@ -184,6 +209,8 @@ p { margin: 0 0 1em; color: var(--ink-soft); }
   .title-left .big { font-size: 15cqw; }
   .title-right { left: 5%; bottom: 4%; font-size: 9cqw; }
   .collage .hero-cta { right: 4%; top: 2%; }
+  .float { display: none; }
+  .fmcg-pill { left: 5%; top: 66%; font-size: 2.6cqw; }
   .btn-sm { padding: 8px 12px; font-size: 0.72rem; }
 }
 

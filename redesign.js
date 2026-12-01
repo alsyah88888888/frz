@@ -273,7 +273,7 @@ function bindPointer(canvas, scene) {
 function initHero() {
   const stage = document.getElementById("collage");
   if (!stage) return;
-  const panels = stage.querySelectorAll(".panel");
+  const panels = stage.querySelectorAll(".panel, .float");
 
   if (gsap && !reduceMotion) {
     // Intro: panels rise in one after another, title lines slide up
