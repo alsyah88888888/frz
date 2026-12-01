@@ -269,40 +269,55 @@ function bindPointer(canvas, scene) {
   host.addEventListener("pointerleave", () => scene.setPointer(0, 0));
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: photo collage with scroll-driven 3D motion ---------- */
 function initHero() {
-  const canvas = document.getElementById("hero-canvas");
-  if (!canvas) return;
+  const stage = document.getElementById("collage");
+  if (!stage) return;
+  const panels = stage.querySelectorAll(".panel");
 
-  const scene = createScene(canvas, { particles: isMobile ? 380 : 1100, shape: "reef" });
-  if (!scene) {
-    document.body.classList.add("no-webgl");
-    return;
-  }
-  bindPointer(canvas, scene);
-
-  // Split headline into lines for intro animation
-  const lines = document.querySelectorAll(".hero h1 .line > span");
   if (gsap && !reduceMotion) {
-    gsap.from(lines, { yPercent: 110, duration: 1.2, ease: "power4.out", stagger: 0.12, delay: 0.15 });
-    gsap.from(".hero-sub, .hero-cta, .scroll-cue", {
-      opacity: 0, y: 24, duration: 1, ease: "power3.out", stagger: 0.12, delay: 0.7,
+    // Intro: panels rise in one after another, title lines slide up
+    gsap.from(panels, {
+      opacity: 0, y: 80, rotateX: -18, transformPerspective: 1200, transformOrigin: "50% 100%",
+      duration: 1.3, ease: "power4.out", stagger: 0.14, delay: 0.1,
+    });
+    gsap.from(".title-left .small, .title-left .big, .title-right, .kicker-top", {
+      opacity: 0, y: 40, duration: 1.1, ease: "power3.out", stagger: 0.1, delay: 0.5,
+    });
+    gsap.from(".logo-card, .hero-cta", { opacity: 0, y: -20, duration: 1, ease: "power3.out", delay: 0.2 });
+  }
+
+  if (ScrollTrigger && !reduceMotion) {
+    // Each panel drifts at its own depth and tilts in 3D as the hero scrolls away
+    panels.forEach((el) => {
+      const depth = Number(el.dataset.depth || 1);
+      gsap.to(el, {
+        yPercent: -10 * depth,
+        rotateY: depth > 1 ? -8 : 6,
+        rotateX: 4,
+        transformPerspective: 1400,
+        ease: "none",
+        scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true },
+      });
+    });
+    gsap.to(".title-left, .title-right", {
+      yPercent: -25, opacity: 0.15, ease: "none",
+      scrollTrigger: { trigger: stage, start: "top top", end: "bottom top", scrub: true },
     });
   }
 
-  if (ScrollTrigger) {
-    ScrollTrigger.create({
-      trigger: ".hero",
-      start: "top top",
-      end: "bottom top",
-      scrub: true,
-      onUpdate: (self) => scene.setProgress(self.progress),
+  // Pointer parallax on desktop: panels lean toward the cursor
+  if (!reduceMotion && !isMobile) {
+    stage.addEventListener("pointermove", (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      panels.forEach((el) => {
+        const d = Number(el.dataset.depth || 1) * 10;
+        el.style.translate = `${x * d}px ${y * d}px`;
+      });
     });
-    // Parallax on the copy as the hero leaves
-    gsap.to(".hero-inner", {
-      yPercent: -18, opacity: 0.1, ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
-    });
+    stage.addEventListener("pointerleave", () => panels.forEach((el) => (el.style.translate = "")));
   }
 }
 

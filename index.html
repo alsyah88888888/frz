@@ -22,7 +22,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@200..900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Zalando+Sans+Expanded:wght@200..900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
     <link rel="stylesheet" href="redesign.css" />
 
@@ -31,26 +31,34 @@
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
     <script type="module" src="redesign.js"></script>
   </head>
-  <body data-nav="dark">
+  <body>
     <div id="site-nav"></div>
 
     <main id="main">
-      <header class="hero" id="top">
-        <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
-        <div class="hero-vignette" aria-hidden="true"></div>
-        <div class="hero-inner">
-          <span class="eyebrow" style="color:#00b3a4">Global FMCG Distribution</span>
-          <h1>
-            <span class="line"><span>Global Goods,</span></span>
-            <span class="line"><span>Local Good.</span></span>
-          </h1>
-          <p class="hero-sub">Sustainably delivered. Global FMCG distribution with a sustainability focus, for businesses that want quality at the lowest price.</p>
+      <header class="hero collage" id="top">
+        <div class="collage-stage" id="collage">
+          <div class="logo-card"><img src="image/Logo.png" alt="Fortune Reef Zona" /></div>
+
           <div class="hero-cta">
-            <a class="btn btn-primary" href="products.html"><i class="fas fa-boxes"></i> Explore Products</a>
-            <a class="btn btn-ghost" href="flipbook.html"><i class="fas fa-book-open"></i> Buka Katalog Flipbook</a>
+            <a class="btn btn-dark btn-sm" href="products.html"><i class="fas fa-boxes"></i> Explore Products</a>
+            <a class="btn btn-ghost-dark btn-sm" href="flipbook.html"><i class="fas fa-book-open"></i> Katalog Flipbook</a>
           </div>
+
+          <div class="panel p-containers" data-depth="0.8"><img src="image/hero/containers.jpg" alt="Tumpukan kontainer pengiriman" /></div>
+          <div class="panel p-hill" data-depth="0.4">
+            <img src="image/hero/hill.jpg" alt="" aria-hidden="true" />
+            <p class="kicker-top" aria-hidden="true">SUSTAINABLY<br />DELIVERED</p>
+          </div>
+          <div class="panel p-truck" data-depth="1.2"><img src="image/hero/truck.jpg" alt="Truk logistik merah" /></div>
+          <div class="panel p-ship" data-depth="0.6"><img src="image/hero/ship.jpg" alt="Kapal kontainer" /></div>
+
+          <h1 class="title-left">
+            <span class="small">GLOBAL &amp; LOCAL</span>
+            <span class="big">GOODS</span>
+          </h1>
+          <p class="title-right" aria-hidden="true">YOUR NEEDS</p>
+          <p class="sr-only">Global Goods, Local Good. Sustainably Delivered Your Needs. Global FMCG Distribution with a Sustainability Focus.</p>
         </div>
-        <div class="scroll-cue" aria-hidden="true">Scroll</div>
       </header>
 
       <div class="marquee" aria-hidden="true">
