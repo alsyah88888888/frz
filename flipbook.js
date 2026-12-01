@@ -1,747 +1,622 @@
 /**
- * PROFESSIONAL DIGITAL FLIPBOOK CONTROLLER - FORTUNE REEF ZONA
- * Human-Centered Magazine Engine & 2-Page Spread
+ * HEYZINE-CLASS PDF FLIPBOOK ENGINE — PT FORTUNE REEF ZONA
+ * 50-Page Product Catalogue 2026 (High-Res WebP + Smart Preload + Zoom/Pan + Full Search)
  */
 
 let pageFlipInstance = null;
-let allCatalogProducts = [];
-let catalogCategories = [];
-let categoryPageMap = {}; // Category -> starting page index
-let totalPagesCount = 0;
+let catalogData = null;
+let totalPagesCount = 50;
 let isAudioEnabled = true;
-let isAutoPlaying = false;
-let autoPlayInterval = null;
-let isZoomed = false;
 let audioCtx = null;
 
+// Zoom & Pan State
+let zoomScale = 1;
+const ZOOM_STEPS = [1, 1.5, 2.1];
+let zoomIndex = 0;
+let panX = 0;
+let panY = 0;
+let isPanning = false;
+let panStartX = 0;
+let panStartY = 0;
+let resizeBound = false;
+let currentModeMobile = window.innerWidth <= 768;
+
 document.addEventListener("DOMContentLoaded", function () {
-  // Theme check (Light Studio default like Heyzine)
+  // Restore light/dark theme (default: Light Studio like Heyzine)
   const savedTheme = localStorage.getItem("frz-flipbook-theme") || "light";
-  const btnThemeInit = document.getElementById("btn-theme-toggle");
+  const btnTheme = document.getElementById("btn-theme-toggle");
   if (savedTheme === "dark") {
     document.body.classList.add("theme-dark");
-    if (btnThemeInit) btnThemeInit.innerHTML = '<i class="fas fa-sun"></i>';
+    if (btnTheme) btnTheme.innerHTML = '<i class="fas fa-sun"></i>';
   } else {
-    if (btnThemeInit) btnThemeInit.innerHTML = '<i class="fas fa-moon"></i>';
+    if (btnTheme) btnTheme.innerHTML = '<i class="fas fa-moon"></i>';
   }
 
-  // Load components if needed
-  if (typeof loadComponent === "function") {
-    const navEl = document.getElementById("main-navbar");
-    if (navEl && !navEl.children.length) {
-      loadComponent("main-navbar", "navbar.html", () => {
-        if (typeof initMobileMenu === "function") initMobileMenu();
-        if (typeof setActiveLink === "function") setActiveLink();
-      });
-    }
-  }
-
-  // Start app
   initFlipbookApp();
 });
 
 async function initFlipbookApp() {
   const loader = document.getElementById("flipbook-loader");
   try {
-    const res = await fetch("products.json");
-    if (!res.ok) throw new Error("Gagal mengambil data produk");
-    allCatalogProducts = await res.json();
+    const res = await fetch("assets/catalogue-index.json?v=7");
+    if (!res.ok) throw new Error("Failed to load catalogue index");
+    catalogData = await res.json();
+    totalPagesCount = catalogData.totalPages;
 
-    // Unique Categories
-    const catMap = new Map();
-    allCatalogProducts.forEach((p) => {
-      const cat = (p.category || "Lainnya").trim();
-      catMap.set(cat, (catMap.get(cat) || 0) + 1);
-    });
-    catalogCategories = Array.from(catMap.keys()).sort();
+    // Populate UI Navigation
+    buildCategoryDropdown();
+    populateTOCDrawer();
+    populateThumbnailsDrawer();
 
-    // Setup Category Selector
-    setupCategoryDropdown(catMap);
+    // Build all 50 PDF page elements
+    renderPDFPages();
 
-    // Render HTML Pages
-    renderFlipbookPages(catMap);
+    // Check URL hash (#page=13) for deep linking
+    const startIdx = getInitialPageIndexFromHash();
 
-    // Initialize PageFlip with explicit dimensions
-    setupPageFlipEngine();
+    // Initialize StPageFlip Engine
+    setupPageFlipEngine(startIdx);
 
-    // Attach Event Listeners
+    // Attach Controls, Search, Zoom/Pan & Keyboard shortcuts
     setupAllEventListeners();
 
-    // Hide loader
+    // Preload neighbors around starting page
+    preloadNearbyPages(startIdx);
+
+    // Fade out loader once cover / start page is ready
     if (loader) {
       loader.style.opacity = "0";
-      setTimeout(() => (loader.style.display = "none"), 300);
+      setTimeout(() => {
+        loader.style.display = "none";
+      }, 300);
     }
   } catch (err) {
-    console.error("Kesalahan inisialisasi flipbook:", err);
+    console.error("Flipbook initialization error:", err);
     if (loader) {
       loader.innerHTML = `
-        <div style="color: #ef4444; font-size: 2rem; margin-bottom: 12px;">
-          <i class="fas fa-exclamation-triangle"></i>
-        </div>
-        <h3 style="margin: 0; color: #fff;">Gagal Memuat Katalog</h3>
-        <p style="color: #94a3b8; font-size: 0.85rem; margin: 8px 0 16px 0;">${err.message}</p>
-        <button onclick="location.reload()" class="btn-back-grid">
-          <i class="fas fa-redo"></i> Coba Muat Ulang
+        <div style="color: #ef4444; font-size: 2rem;"><i class="fas fa-exclamation-triangle"></i></div>
+        <p class="loader-title">Failed to load catalogue</p>
+        <span class="loader-sub">${err.message}</span>
+        <button onclick="location.reload()" class="topbar-pill-btn" style="margin-top: 12px;">
+          <i class="fas fa-redo"></i> Reload
         </button>
       `;
     }
   }
 }
 
-/* ========================================================
-   TOPBAR CATEGORY SELECTOR DROPDOWN
-   ======================================================== */
-function setupCategoryDropdown(catMap) {
-  const dropdownBtn = document.getElementById("category-dropdown-btn");
-  const dropdownMenu = document.getElementById("category-dropdown-menu");
-  const currentLabel = document.getElementById("current-category-label");
-  if (!dropdownBtn || !dropdownMenu) return;
-
-  // Toggle Dropdown
-  dropdownBtn.onclick = (e) => {
-    e.stopPropagation();
-    dropdownMenu.classList.toggle("open");
-  };
-
-  // Close dropdown on outside click
-  document.addEventListener("click", () => {
-    dropdownMenu.classList.remove("open");
-  });
-
-  // Populate options
-  let html = `
-    <div class="cat-item-option active" data-cat="all">
-      <span>Semua Kategori (Katalog Lengkap)</span>
-      <span class="cat-badge-count">${allCatalogProducts.length}</span>
-    </div>
-  `;
-
-  catalogCategories.forEach((cat) => {
-    const count = catMap.get(cat) || 0;
-    html += `
-      <div class="cat-item-option" data-cat="${cat}">
-        <span>${cat}</span>
-        <span class="cat-badge-count">${count}</span>
-      </div>
-    `;
-  });
-
-  dropdownMenu.innerHTML = html;
-
-  dropdownMenu.querySelectorAll(".cat-item-option").forEach((opt) => {
-    opt.onclick = () => {
-      const cat = opt.dataset.cat;
-      dropdownMenu.querySelectorAll(".cat-item-option").forEach((o) => o.classList.remove("active"));
-      opt.classList.add("active");
-
-      if (currentLabel) {
-        currentLabel.textContent = cat === "all" ? "Semua Kategori (Katalog Lengkap)" : cat;
-      }
-      dropdownMenu.classList.remove("open");
-
-      if (cat === "all") {
-        if (pageFlipInstance) pageFlipInstance.turnToPage(0);
-      } else if (categoryPageMap[cat] !== undefined) {
-        if (pageFlipInstance) pageFlipInstance.turnToPage(categoryPageMap[cat]);
-      }
-    };
-  });
+function getInitialPageIndexFromHash() {
+  const hash = window.location.hash || "";
+  const m = hash.match(/page=(\d+)/i);
+  if (m) {
+    const p = parseInt(m[1], 10);
+    if (p >= 1 && p <= totalPagesCount) return p - 1;
+  }
+  return 0;
 }
 
 /* ========================================================
-   PAGE GENERATOR: 4 PRODUCTS PER PAGE (EDITORIAL MAGAZINE)
+   RENDER 50 PDF PAGES INTO FLIPBOOK CONTAINER
    ======================================================== */
-function renderFlipbookPages(catMap) {
+function renderPDFPages() {
   const bookContainer = document.getElementById("flipbook");
-  if (!bookContainer) return;
+  if (!bookContainer || !catalogData) return;
 
-  let pagesHTML = "";
-  let currentPageIndex = 0;
-
-  // 1. FRONT COVER (Hard Cover)
-  pagesHTML += createFrontCoverHTML();
-  currentPageIndex++;
-
-  // 2. INSIDE FRONT COVER: Company Overview & Global Lineup
-  pagesHTML += createInsideCoverHTML(currentPageIndex);
-  currentPageIndex++;
-
-  // 3. TABLE OF CONTENTS (Editorial 1-Page Layout)
-  const tocPageIndex = currentPageIndex;
-  pagesHTML += `<div class="catalog-page page-toc-editorial" id="page-toc-slot" data-density="soft"></div>`;
-  currentPageIndex++;
-
-  // 4. CATEGORY DIVIDERS & PRODUCT PAGES (6 items per page - crisp PDF catalog layout)
-  const tocData = [];
-  const ITEMS_PER_PAGE = 6;
-
-  catalogCategories.forEach((catName, catIdx) => {
-    const items = allCatalogProducts.filter((p) => (p.category || "Lainnya").trim() === catName);
-    if (items.length === 0) return;
-
-    // Record category starting page index
-    categoryPageMap[catName] = currentPageIndex;
-    tocData.push({
-      num: catIdx + 1,
-      category: catName,
-      count: items.length,
-      pageIndex: currentPageIndex,
-    });
-
-    // A. Section Divider Page
-    pagesHTML += createCategoryDividerHTML(catName, items.length, currentPageIndex);
-    currentPageIndex++;
-
-    // B. Product Pages (4 items per page)
-    const pageCountForCat = Math.ceil(items.length / ITEMS_PER_PAGE);
-    for (let pIdx = 0; pIdx < pageCountForCat; pIdx++) {
-      const sliceStart = pIdx * ITEMS_PER_PAGE;
-      const pageItems = items.slice(sliceStart, sliceStart + ITEMS_PER_PAGE);
-      const isLeft = currentPageIndex % 2 === 0;
-
-      pagesHTML += createProductPageHTML(
-        pageItems,
-        catName,
-        currentPageIndex,
-        isLeft,
-        pIdx + 1,
-        pageCountForCat
-      );
-      currentPageIndex++;
-    }
-  });
-
-  // 5. INSIDE BACK COVER: HOW TO ORDER & EXPORT LOGISTICS
-  pagesHTML += createHowToOrderHTML(currentPageIndex);
-  currentPageIndex++;
-
-  // 6. BACK COVER (Hard Cover)
-  pagesHTML += createBackCoverHTML(currentPageIndex);
-  currentPageIndex++;
-
-  // Inject into book container
-  bookContainer.innerHTML = pagesHTML;
-  totalPagesCount = currentPageIndex;
-
-  // Populate Table of Contents in Page 3 Slot
-  const tocSlot = document.getElementById("page-toc-slot");
-  if (tocSlot) {
-    tocSlot.innerHTML = createTOCContentHTML(tocData, tocPageIndex);
+  const hotspotsByPage = {};
+  if (Array.isArray(catalogData.tocHotspots)) {
+    hotspotsByPage[6] = catalogData.tocHotspots;
   }
 
-  // Populate Drawers
-  populateTOCDrawer(tocData);
-  populateThumbnailsDrawer(totalPagesCount);
-}
-
-/* ========================================================
-   INDIVIDUAL PAGE TEMPLATES
-   ======================================================== */
-function createFrontCoverHTML() {
-  return `
-    <div class="catalog-page page-cover-front" data-density="hard">
-      <div class="cover-header-brand">
-        <img src="image/Logo.png" alt="Fortune Reef Zona" onerror="this.style.display='none'">
-        <div class="cover-brand-title">Fortune Reef Zona</div>
-        <div class="cover-edition-tag">Official Export Catalogue &bull; 2026/2027</div>
-      </div>
-
-      <div class="cover-center-editorial">
-        <h2 class="cover-title-main">
-          GLOBAL FMCG
-          <span>DISTRIBUTION</span>
-        </h2>
-        <p class="cover-subtitle">
-          Global Goods Local Good &bull; Sustainably Delivered Your Needs.<br>
-          Katalog lengkap grosir komoditas barang konsumsi berkualitas tinggi untuk kebutuhan ekspor mancanegara.
-        </p>
-
-        <div class="cover-metrics-bar">
-          <div class="metric-cell">
-            <strong>818+</strong>
-            <span>Produk Ekspor</span>
-          </div>
-          <div class="metric-cell">
-            <strong>0 MOQ</strong>
-            <span>Fleksibel</span>
-          </div>
-          <div class="metric-cell">
-            <strong>Global</strong>
-            <span>Worldwide Delivery</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="cover-bottom-bar">
-        <span>Citra Grand Cibubur CBD, Indonesia</span>
-        <span style="color: #38bdf8;">www.fortunereefzona.com</span>
-      </div>
-    </div>
-  `;
-}
-
-function createInsideCoverHTML(pageIndex) {
-  return `
-    <div class="catalog-page page-left" data-density="soft" style="padding: 32px 36px; display: flex; flex-direction: column; justify-content: space-between;">
-      <div>
-        <div style="border-bottom: 2px solid var(--frz-blue); padding-bottom: 12px; margin-bottom: 18px;">
-          <h2 style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--frz-blue); margin: 0;">
-            Profil Perusahaan &amp; Nilai Utama
-          </h2>
-          <p style="font-size: 0.82rem; color: var(--paper-text-muted); margin: 4px 0 0 0;">
-            Distribusi FMCG Skala Global dengan Komitmen Berkelanjutan
-          </p>
-        </div>
-
-        <p style="font-size: 0.86rem; color: var(--paper-text-body); line-height: 1.6; margin-bottom: 20px;">
-          <strong>Fortune Reef Zona</strong> adalah mitra distribusi ekspor resmi terkemuka yang menghubungkan produsen FMCG terbaik Indonesia dengan pasar internasional. Kami mengedepankan efisiensi logistik, harga tangan pertama, dan tanpa batasan jumlah pesanan minimum.
-        </p>
-
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 24px;">
-          <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
-            <i class="fas fa-shipping-fast" style="color: #0284c7; font-size: 1.3rem; margin-bottom: 6px;"></i>
-            <h4 style="font-size: 0.85rem; color: #0f172a; margin: 2px 0 4px 0;">Instant Delivery</h4>
-            <p style="font-size: 0.74rem; color: #64748b; line-height: 1.4; margin: 0;">Pengiriman cepat &amp; terjadwal untuk menjamin ketersediaan barang.</p>
-          </div>
-          <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
-            <i class="fas fa-boxes-packing" style="color: #0284c7; font-size: 1.3rem; margin-bottom: 6px;"></i>
-            <h4 style="font-size: 0.85rem; color: #0f172a; margin: 2px 0 4px 0;">No Minimum Order</h4>
-            <p style="font-size: 0.74rem; color: #64748b; line-height: 1.4; margin: 0;">Mendukung seluruh skala bisnis mulai dari LCL hingga FCL kontainer.</p>
-          </div>
-          <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
-            <i class="fas fa-tags" style="color: #0284c7; font-size: 1.3rem; margin-bottom: 6px;"></i>
-            <h4 style="font-size: 0.85rem; color: #0f172a; margin: 2px 0 4px 0;">Lowest Price Guarantee</h4>
-            <p style="font-size: 0.74rem; color: #64748b; line-height: 1.4; margin: 0;">Harga grosir langsung dari distributor resmi untuk laba maksimal.</p>
-          </div>
-          <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px;">
-            <i class="fas fa-leaf" style="color: #10b981; font-size: 1.3rem; margin-bottom: 6px;"></i>
-            <h4 style="font-size: 0.85rem; color: #0f172a; margin: 2px 0 4px 0;">Eco-Conscious Shipping</h4>
-            <p style="font-size: 0.74rem; color: #64748b; line-height: 1.4; margin: 0;">Pengemasan ramah lingkungan dan terstandarisasi ekspor dunia.</p>
-          </div>
-        </div>
-
-        <div>
-          <h4 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.8px; color: #64748b; margin-bottom: 10px;">
-            Merek Mitra Ekspor Utama
-          </h4>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">Unilever</span>
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">P&amp;G</span>
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">Wings Group</span>
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">Nestlé</span>
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">Indofood</span>
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">Mayora</span>
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">Otsuka</span>
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">Colgate</span>
-            <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #334155;">Johnson &amp; Johnson</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="page-footer-bar">
-        <span class="footer-hotline"><i class="fab fa-whatsapp"></i> +62 812-3456-7890</span>
-        <span class="footer-folio-number">Hal. ${pageIndex + 1}</span>
-      </div>
-    </div>
-  `;
-}
-
-function createTOCContentHTML(tocData, pageIndex) {
-  let rowsHTML = "";
-  tocData.forEach((item) => {
-    rowsHTML += `
-      <div class="toc-row-card" onclick="pageFlipInstance && pageFlipInstance.turnToPage(${item.pageIndex})">
-        <span class="toc-row-index">${item.num < 10 ? "0" + item.num : item.num}</span>
-        <span class="toc-row-name">${item.category}</span>
-        <span class="toc-row-count">(${item.count} produk)</span>
-        <div class="toc-leader-dots"></div>
-        <span class="toc-row-folio">Hal. ${item.pageIndex + 1}</span>
-      </div>
-    `;
-  });
-
-  return `
-    <div class="toc-title-header">
-      <h2>Daftar Isi Katalog</h2>
-      <p>Klik nama kategori di bawah untuk langsung menuju ke halaman produk pilihan Anda</p>
-    </div>
-    <div class="toc-rows-container">
-      ${rowsHTML}
-    </div>
-    <div class="page-footer-bar">
-      <span class="footer-hotline"><i class="fas fa-hand-pointer"></i> Klik baris untuk membuka halaman</span>
-      <span class="footer-folio-number">Hal. ${pageIndex + 1}</span>
-    </div>
-  `;
-}
-
-function createCategoryDividerHTML(catName, totalCount, pageIndex) {
-  const iconMap = {
-    "Baby Care": "fa-baby",
-    "Personal Care": "fa-pump-soap",
-    "Beverages": "fa-wine-bottle",
-    "Cooking & Food": "fa-utensils",
-    "Household Care": "fa-spray-can-sparkles",
-    "Health Care": "fa-heart-pulse",
-    "Snacks": "fa-cookie-bite",
-  };
-  const iconClass = iconMap[catName] || "fa-boxes-stacked";
-
-  return `
-    <div class="catalog-page page-category-opener" data-density="soft">
-      <div class="opener-icon-circle">
-        <i class="fas ${iconClass}"></i>
-      </div>
-      <div class="opener-count-badge">Kategori Ekspor Unggulan</div>
-      <h2 class="opener-category-title">${catName}</h2>
-      <p class="opener-description">
-        Koleksi lengkap <strong>${totalCount} produk pilihan</strong> terstandarisasi ekspor dengan jaminan kualitas produsen dan harga grosir kompetitif.
-      </p>
-      <div class="page-footer-bar" style="position: absolute; bottom: 0; left: 0; right: 0; border-color: rgba(255,255,255,0.15); color: #94a3b8;">
-        <span style="font-weight: 700; color: #38bdf8;">Fortune Reef Zona</span>
-        <span class="footer-folio-number" style="color: #fff;">Hal. ${pageIndex + 1}</span>
-      </div>
-    </div>
-  `;
-}
-
-function createProductPageHTML(items, catName, pageIndex, isLeft, subPageNum, totalSubPages) {
-  let cardsHTML = "";
-  items.forEach((p) => {
-    const isBest = p.isBestSeller ? `<span class="card-bestseller-ribbon">Best Seller</span>` : "";
-    const starsHTML = generateStarsHTML(p.rating || 4.7);
-    const escapedName = (p.name || "").replace(/"/g, "&quot;");
-    const skuCode = `FRZ-${String(p.id).padStart(3, "0")}`;
-    const waText = encodeURIComponent(
-      `Halo Fortune Reef Zona, saya melihat produk "${p.name}" (SKU: ${skuCode}) di Katalog Flipbook digital. Bisakah saya meminta daftar harga grosir dan ketersediaan stoknya?`
-    );
-
-    cardsHTML += `
-      <div class="editorial-product-card" data-id="${p.id}" onclick="openProductModal(${p.id})">
-        <div class="card-media-box">
-          <span class="card-sku-badge">${skuCode}</span>
-          ${isBest}
-          <img src="${p.image}" alt="${escapedName}" loading="lazy" onerror="this.src='https://placehold.co/240x240?text=Produk+FMCG'">
-        </div>
-        <div class="card-content-area">
-          <div class="card-product-title" title="${escapedName}">${p.name}</div>
-          <div class="card-sub-meta">★ ${p.rating || 4.7} &bull; Klik untuk detail</div>
-        </div>
-      </div>
-    `;
-  });
-
-  const sideClass = isLeft ? "page-left" : "page-right";
-
-  return `
-    <div class="catalog-page ${sideClass}" data-density="soft">
-      <div class="page-header-bar">
-        <span class="header-company-crest"><i class="fas fa-boxes-packing"></i> Fortune Reef Zona</span>
-        <span class="header-category-pill">${catName} &bull; Bagian ${subPageNum}/${totalSubPages}</span>
-      </div>
-
-      <div class="page-products-layout">
-        ${cardsHTML}
-      </div>
-
-      <div class="page-footer-bar">
-        <span class="footer-hotline"><i class="fas fa-headset"></i> Layanan Ekspor B2B</span>
-        <span class="footer-folio-number">Hal. ${pageIndex + 1}</span>
-      </div>
-    </div>
-  `;
-}
-
-function createHowToOrderHTML(pageIndex) {
-  return `
-    <div class="catalog-page page-left" data-density="soft" style="padding: 32px 36px; display: flex; flex-direction: column; justify-content: space-between;">
-      <div>
-        <div style="border-bottom: 2px solid var(--frz-blue); padding-bottom: 12px; margin-bottom: 20px;">
-          <h2 style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--frz-blue); margin: 0;">
-            Alur Pemesanan &amp; Prosedur Ekspor
-          </h2>
-          <p style="font-size: 0.82rem; color: var(--paper-text-muted); margin: 4px 0 0 0;">
-            Layanan Pengadaan Terpercaya dari Pabrik hingga Pelabuhan Tujuan
-          </p>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px;">
-          <div style="display: flex; gap: 14px; background: #fff; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
-            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--frz-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">1</div>
-            <div>
-              <h4 style="margin: 0; font-size: 0.88rem; color: #0f172a;">Pilih Produk &amp; Buat Inquiry</h4>
-              <p style="margin: 3px 0 0 0; font-size: 0.76rem; color: #64748b; line-height: 1.4;">Klik tombol WhatsApp atau Email pada produk pilihan Anda, cantumkan perkiraan kuantitas yang dibutuhkan.</p>
-            </div>
-          </div>
-          <div style="display: flex; gap: 14px; background: #fff; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
-            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--frz-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">2</div>
-            <div>
-              <h4 style="margin: 0; font-size: 0.88rem; color: #0f172a;">Penerbitan Surat Penawaran (Quotation)</h4>
-              <p style="margin: 3px 0 0 0; font-size: 0.76rem; color: #64748b; line-height: 1.4;">Tim kami menerbitkan Proforma Invoice resmi mencakup rincian harga grosir, estimasi volume, dan jadwal pengiriman.</p>
-            </div>
-          </div>
-          <div style="display: flex; gap: 14px; background: #fff; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
-            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--frz-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">3</div>
-            <div>
-              <h4 style="margin: 0; font-size: 0.88rem; color: #0f172a;">Pengemasan Ekspor Internasional</h4>
-              <p style="margin: 3px 0 0 0; font-size: 0.76rem; color: #64748b; line-height: 1.4;">Pesanan diproses dengan proteksi pallet dan *shrink-wrap* berstandar keamanan pengiriman laut/udara.</p>
-            </div>
-          </div>
-          <div style="display: flex; gap: 14px; background: #fff; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
-            <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--frz-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;">4</div>
-            <div>
-              <h4 style="margin: 0; font-size: 0.88rem; color: #0f172a;">Pengiriman &amp; Dokumen Kepabeanan Lengkap</h4>
-              <p style="margin: 3px 0 0 0; font-size: 0.76rem; color: #64748b; line-height: 1.4;">Dukungan penuh dokumen ekspor: Bill of Lading, COO, Packing List, Invoice, serta pelacakan real-time.</p>
-            </div>
-          </div>
-        </div>
-
-        <div style="background: #e0f2fe; border-left: 4px solid var(--frz-accent); padding: 12px 16px; border-radius: 6px;">
-          <strong style="color: var(--frz-blue); font-size: 0.84rem;">Jaminan Kesegaran &amp; Keaslian:</strong>
-          <p style="font-size: 0.76rem; color: #334155; margin: 3px 0 0 0;">
-            Seluruh produk yang kami distribusikan dijamin 100% original dari pabrik dengan masa kedaluwarsa panjang (*fresh batch*).
-          </p>
-        </div>
-      </div>
-
-      <div class="page-footer-bar">
-        <span class="footer-hotline"><i class="fas fa-globe"></i> Ekspor ke Lebih dari 20 Negara</span>
-        <span class="footer-folio-number">Hal. ${pageIndex + 1}</span>
-      </div>
-    </div>
-  `;
-}
-
-function createBackCoverHTML(pageIndex) {
-  return `
-    <div class="catalog-page page-cover-back" data-density="hard">
-      <div style="z-index: 2; margin-top: 15px;">
-        <img src="image/Logo.png" alt="Fortune Reef Zona" style="height: 68px; margin-bottom: 12px;" onerror="this.style.display='none'">
-        <h3 style="font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;">
-          Fortune Reef Zona
-        </h3>
-        <p style="color: #38bdf8; font-size: 0.85rem; margin-top: 4px;">
-          Global FMCG Distribution with a Sustainability Focus
-        </p>
-      </div>
-
-      <div style="z-index: 2; font-size: 0.85rem; line-height: 1.7; color: #cbd5e1; max-width: 360px;">
-        <p style="margin: 0;">
-          <strong style="color: #fff;">Kantor Operasional:</strong><br>
-          Citra Grand Cibubur CBD Ruko Marquette AR1 No. 27,<br>
-          Jatirangga, Jatisampurna, Kota Bekasi, Jawa Barat 17434
-        </p>
-        <p style="margin: 14px 0 0 0;">
-          <strong style="color: #fff;">Kontak Resmi:</strong><br>
-          Email: fortunereefzona@gmail.com<br>
-          WhatsApp: +62 812-3456-7890<br>
-          Website: www.fortunereefzona.com
-        </p>
-      </div>
-
-      <div style="z-index: 2; width: 100%; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 14px; font-size: 0.74rem; color: #94a3b8;">
-        &copy; 2026 Fortune Reef Zona. All Rights Reserved.
-      </div>
-    </div>
-  `;
-}
-
-function generateStarsHTML(rating) {
-  const full = Math.floor(rating);
   let html = "";
-  for (let i = 0; i < 5; i++) {
-    if (i < full) html += '<i class="fas fa-star"></i>';
-    else html += '<i class="far fa-star"></i>';
+  catalogData.pages.forEach((p, idx) => {
+    const pnum = p.page;
+    const isCover = pnum === 1 || pnum === totalPagesCount;
+    const density = isCover ? "hard" : "soft";
+    const sideClass = isCover
+      ? "pdf-page-cover"
+      : idx % 2 === 1
+      ? "page-left"
+      : "page-right";
+
+    // Eager load first 4 pages so opening is instantaneous
+    const loadAttr = idx < 4 ? "eager" : "lazy";
+
+    let hotspotsHTML = "";
+    if (hotspotsByPage[pnum]) {
+      hotspotsByPage[pnum].forEach((h) => {
+        hotspotsHTML += `
+          <div
+            class="pdf-hotspot-link"
+            style="top:${h.top}%; left:${h.left}%; width:${h.width}%; height:${h.height}%;"
+            title="Jump to ${h.label} (Page ${h.targetPage})"
+            onclick="event.stopPropagation(); goToPageNumber(${h.targetPage});"
+          ></div>
+        `;
+      });
+    }
+
+    html += `
+      <div class="catalog-page ${sideClass}" data-density="${density}" data-page="${pnum}">
+        <img
+          class="pdf-page-img"
+          src="${p.image}"
+          alt="PT Fortune Reef Zona Catalogue Page ${pnum} - ${p.label}"
+          loading="${loadAttr}"
+          decoding="async"
+          draggable="false"
+        />
+        ${hotspotsHTML}
+      </div>
+    `;
+  });
+
+  bookContainer.innerHTML = html;
+}
+
+// Preload nearby pages in background for zero-lag page flips
+const preloadedSet = new Set();
+function preloadNearbyPages(centerIdx) {
+  if (!catalogData) return;
+  for (let offset = -2; offset <= 4; offset++) {
+    const idx = centerIdx + offset;
+    if (idx >= 0 && idx < totalPagesCount && !preloadedSet.has(idx)) {
+      preloadedSet.add(idx);
+      const img = new Image();
+      img.src = catalogData.pages[idx].image;
+    }
   }
-  return html;
 }
 
 /* ========================================================
-   STPAGEFLIP ENGINE: FIXED SPREAD DIMENSIONS (GLORIOUS SPREAD)
+   STPAGEFLIP ENGINE SETUP (EXACT A4 ASPECT RATIO)
    ======================================================== */
-function setupPageFlipEngine() {
+function computePageDimensions() {
+  const isMobile = window.innerWidth <= 768;
+  const aspect = (catalogData && catalogData.aspectRatio) || 0.7074;
+  const availHeight = window.innerHeight - (isMobile ? 132 : 140);
+  const availWidth = window.innerWidth - (isMobile ? 28 : 150);
+
+  let pageWidth, pageHeight;
+  if (isMobile) {
+    pageHeight = Math.min(availHeight, 680);
+    pageWidth = Math.round(pageHeight * aspect);
+    if (pageWidth > availWidth) {
+      pageWidth = Math.floor(availWidth);
+      pageHeight = Math.round(pageWidth / aspect);
+    }
+  } else {
+    pageHeight = Math.min(Math.max(availHeight, 440), 860);
+    pageWidth = Math.round(pageHeight * aspect);
+    if (pageWidth * 2 > availWidth) {
+      pageWidth = Math.floor(availWidth / 2);
+      pageHeight = Math.round(pageWidth / aspect);
+    }
+  }
+
+  return { isMobile, pageWidth, pageHeight };
+}
+
+function setupPageFlipEngine(startPageIdx = 0) {
   const flipContainer = document.getElementById("flipbook");
   if (!flipContainer) return;
 
-  const isMobile = window.innerWidth <= 768;
-  const availHeight = window.innerHeight - 155; // topbar + dock clearance
-  const availWidth = window.innerWidth - 160; // left + right arrow clearance
+  const { isMobile, pageWidth, pageHeight } = computePageDimensions();
+  currentModeMobile = isMobile;
 
-  let pageWidth, pageHeight;
-
-  if (isMobile) {
-    // Single page mode for smartphones
-    pageWidth = Math.min(window.innerWidth * 0.92, 420);
-    pageHeight = Math.min(availHeight, 620);
-    flipContainer.style.width = pageWidth + "px";
-    flipContainer.style.height = pageHeight + "px";
-  } else {
-    // 2-PAGE SPREAD ON DESKTOP & TABLETS
-    pageHeight = Math.min(Math.max(availHeight, 520), 820);
-    pageWidth = Math.round(pageHeight * 0.72);
-    // Ensure 2-page spread fits comfortably inside horizontal viewport
-    if (pageWidth * 2 > availWidth) {
-      pageWidth = Math.floor(availWidth / 2);
-      pageHeight = Math.round(pageWidth / 0.72);
-    }
-    const spreadWidth = pageWidth * 2;
-
-    flipContainer.style.width = spreadWidth + "px";
-    flipContainer.style.height = pageHeight + "px";
-  }
+  flipContainer.style.width = (isMobile ? pageWidth : pageWidth * 2) + "px";
+  flipContainer.style.height = pageHeight + "px";
 
   pageFlipInstance = new St.PageFlip(flipContainer, {
     width: pageWidth,
     height: pageHeight,
     size: "fixed",
-    minWidth: 280,
-    maxWidth: 900,
-    minHeight: 400,
-    maxHeight: 1200,
+    minWidth: 260,
+    maxWidth: 1000,
+    minHeight: 360,
+    maxHeight: 1400,
     drawShadow: true,
-    maxShadowOpacity: 0.5,
+    maxShadowOpacity: 0.45,
     showCover: true,
-    usePortrait: isMobile, // NEVER portrait on desktop!
+    usePortrait: isMobile,
     mobileScrollSupport: false,
-    startPage: 0,
-    flippingTime: 700,
+    startPage: startPageIdx,
+    flippingTime: 650,
     showPageCorners: true,
+    clickEventForward: true,
   });
 
   const allPages = flipContainer.querySelectorAll(".catalog-page");
   pageFlipInstance.loadFromHTML(allPages);
 
-  // Sync initial state
-  updateSpreadDisplay(0);
+  updateUIForPage(startPageIdx);
 
-  // Flip Event
   pageFlipInstance.on("flip", (e) => {
     const curIdx = e.data;
-    updateSpreadDisplay(curIdx);
+    updateUIForPage(curIdx);
+    preloadNearbyPages(curIdx);
     playPaperFlipSound();
-    updateThumbnailsActive(curIdx);
 
-    // Hide friendly hint on first flip
     const hint = document.getElementById("reader-hint");
     if (hint) hint.classList.add("hide");
-
-    // Update nav button states
-    const prevBtn = document.getElementById("stage-prev-btn");
-    const nextBtn = document.getElementById("stage-next-btn");
-    if (prevBtn) prevBtn.disabled = curIdx === 0;
-    if (nextBtn) nextBtn.disabled = curIdx >= totalPagesCount - 1;
   });
 
-  // Safe Window Resize (registered once)
-  let resizeTimer = null;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (pageFlipInstance) {
-        pageFlipInstance.update();
-      }
-    }, 250);
-  });
+  if (!resizeBound) {
+    resizeBound = true;
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!pageFlipInstance) return;
+        const nowMobile = window.innerWidth <= 768;
+        if (nowMobile !== currentModeMobile) {
+          // Reload cleanly at current page when switching mobile <-> desktop layout
+          const curPage = pageFlipInstance.getCurrentPageIndex() + 1;
+          window.location.hash = `page=${curPage}`;
+          window.location.reload();
+        } else {
+          pageFlipInstance.update();
+        }
+      }, 280);
+    });
+  }
 }
 
 /* ========================================================
-   SPREAD DISPLAY: HUMAN-FRIENDLY PAGE INDICATOR
+   SYNC UI: COVER CENTERING, PAGE NUMBER, SECTION, THUMBNAIL
    ======================================================== */
-function updateSpreadDisplay(curIdx) {
-  const spreadLabel = document.getElementById("dock-spread-label");
-  const slider = document.getElementById("page-scrubber");
+function updateUIForPage(curIdx) {
   const stageCenter = document.getElementById("book-stage-center");
+  const pageInput = document.getElementById("page-jump-input");
+  const totalLabel = document.getElementById("total-pages-label");
+  const scrubber = document.getElementById("page-scrubber");
+  const sectionLabel = document.getElementById("current-section-label");
+  const prevBtn = document.getElementById("stage-prev-btn");
+  const nextBtn = document.getElementById("stage-next-btn");
+
+  const isFrontCover = curIdx === 0;
+  const isBackCover = curIdx >= totalPagesCount - 1;
+  const isClosed = isFrontCover || isBackCover;
 
   if (stageCenter) {
-    const isFrontCover = curIdx === 0;
-    const isBackCover = curIdx >= totalPagesCount - 1;
-    const isClosed = isFrontCover || isBackCover;
     stageCenter.classList.toggle("book-closed", isClosed);
-    stageCenter.classList.toggle("cover-front-centered", isFrontCover);
-    stageCenter.classList.toggle("cover-back-centered", isBackCover);
+    stageCenter.classList.toggle("cover-front-centered", isFrontCover && !currentModeMobile);
+    stageCenter.classList.toggle("cover-back-centered", isBackCover && !currentModeMobile);
   }
 
-  if (slider) {
-    slider.max = totalPagesCount - 1;
-    slider.value = curIdx;
+  if (totalLabel) totalLabel.textContent = totalPagesCount;
+
+  if (scrubber) {
+    scrubber.max = totalPagesCount - 1;
+    scrubber.value = curIdx;
   }
 
-  if (!spreadLabel) return;
-
-  if (curIdx === 0) {
-    spreadLabel.innerHTML = `<span style="color: var(--frz-gold);">Sampul Depan (Cover)</span>`;
-  } else if (curIdx >= totalPagesCount - 1) {
-    spreadLabel.innerHTML = `<span style="color: var(--frz-gold);">Sampul Belakang (Back Cover)</span>`;
-  } else {
-    // If in spread mode, show both pages: e.g. "Hal. 122 - 123 dari 151"
-    const isMobile = window.innerWidth <= 768;
-    if (isMobile) {
-      spreadLabel.textContent = `Halaman ${curIdx + 1} dari ${totalPagesCount}`;
+  if (pageInput) {
+    if (!currentModeMobile && !isClosed) {
+      const left = curIdx % 2 === 1 ? curIdx + 1 : curIdx;
+      const right = Math.min(left + 1, totalPagesCount);
+      pageInput.value = `${left}-${right}`;
     } else {
-      const leftPage = curIdx % 2 === 1 ? curIdx : curIdx - 1;
-      const rightPage = leftPage + 1;
-      if (rightPage < totalPagesCount) {
-        spreadLabel.textContent = `Halaman ${leftPage + 1} - ${rightPage + 1} dari ${totalPagesCount}`;
-      } else {
-        spreadLabel.textContent = `Halaman ${leftPage + 1} dari ${totalPagesCount}`;
-      }
+      pageInput.value = String(curIdx + 1);
     }
+  }
+
+  if (sectionLabel && catalogData && catalogData.pages[curIdx]) {
+    const info = catalogData.pages[curIdx];
+    sectionLabel.textContent = `${info.label} • Page ${info.page}`;
+  }
+
+  if (prevBtn) prevBtn.disabled = curIdx === 0;
+  if (nextBtn) nextBtn.disabled = curIdx >= totalPagesCount - 1;
+
+  // Highlight active option in dropdown & thumbnails
+  updateDropdownActive(curIdx + 1);
+  updateThumbnailsActive(curIdx);
+
+  // Update URL hash silently for easy sharing
+  if (history.replaceState) {
+    history.replaceState(null, "", `#page=${curIdx + 1}`);
+  }
+}
+
+function goToPageNumber(pageNum) {
+  const p = Math.max(1, Math.min(totalPagesCount, parseInt(pageNum, 10) || 1));
+  const targetIdx = p - 1;
+  if (pageFlipInstance) {
+    resetZoom();
+    pageFlipInstance.turnToPage(targetIdx);
+    updateUIForPage(targetIdx);
+    preloadNearbyPages(targetIdx);
   }
 }
 
 /* ========================================================
-   EVENT LISTENERS: CONTROLS, SEARCH, AUDIO, MODALS
+   CATEGORY DROPDOWN, TOC DRAWER & VISUAL THUMBNAILS
+   ======================================================== */
+function buildCategoryDropdown() {
+  const btn = document.getElementById("category-dropdown-btn");
+  const menu = document.getElementById("category-dropdown-menu");
+  if (!btn || !menu || !catalogData) return;
+
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    menu.classList.toggle("open");
+  };
+
+  document.addEventListener("click", () => menu.classList.remove("open"));
+
+  const introPages = [
+    { name: "Front Cover", page: 1 },
+    { name: "About Us & Vision", page: 2 },
+    { name: "Export Portfolio & Process", page: 3 },
+    { name: "Operations & Milestones", page: 4 },
+    { name: "Container Loading Guide", page: 5 },
+    { name: "Table of Contents", page: 6 },
+  ];
+
+  let html = `<div class="cat-divider-label">Company Profile</div>`;
+  introPages.forEach((item) => {
+    html += `
+      <div class="cat-item-option" data-page="${item.page}">
+        <span>${item.name}</span>
+        <span class="cat-badge-meta">p. ${item.page}</span>
+      </div>
+    `;
+  });
+
+  html += `<div class="cat-divider-label">Product Categories (393)</div>`;
+  catalogData.categories.forEach((cat) => {
+    html += `
+      <div class="cat-item-option" data-page="${cat.page}">
+        <span><strong>${cat.num}</strong> ${cat.name}</span>
+        <span class="cat-badge-meta">${cat.count} items · p.${cat.page}</span>
+      </div>
+    `;
+  });
+
+  html += `
+    <div class="cat-divider-label">Contact</div>
+    <div class="cat-item-option" data-page="${totalPagesCount}">
+      <span>Back Cover & Contact</span>
+      <span class="cat-badge-meta">p. ${totalPagesCount}</span>
+    </div>
+  `;
+
+  menu.innerHTML = html;
+
+  menu.querySelectorAll(".cat-item-option").forEach((opt) => {
+    opt.onclick = () => {
+      const targetPage = parseInt(opt.dataset.page, 10);
+      menu.classList.remove("open");
+      goToPageNumber(targetPage);
+    };
+  });
+}
+
+function updateDropdownActive(currentPageNum) {
+  const opts = document.querySelectorAll("#category-dropdown-menu .cat-item-option");
+  let bestOpt = null;
+  opts.forEach((opt) => {
+    opt.classList.remove("active");
+    const p = parseInt(opt.dataset.page, 10);
+    if (p <= currentPageNum) bestOpt = opt;
+  });
+  if (bestOpt) bestOpt.classList.add("active");
+}
+
+function populateTOCDrawer() {
+  const listElem = document.getElementById("toc-list");
+  if (!listElem || !catalogData) return;
+
+  const sections = [
+    { icon: "fa-book", name: "Front Cover", page: 1 },
+    { icon: "fa-building", name: "About Us — Vision & Mission", page: 2 },
+    { icon: "fa-boxes-stacked", name: "Export Portfolio & Process", page: 3 },
+    { icon: "fa-ship", name: "Operations & Milestones", page: 4 },
+    { icon: "fa-cube", name: "Container Loading Guide", page: 5 },
+    { icon: "fa-list-ol", name: "Contents Overview", page: 6 },
+  ];
+
+  let html = "";
+  sections.forEach((s) => {
+    html += `
+      <li onclick="goToPageNumber(${s.page}); closeTOCDrawer();">
+        <div><i class="fas ${s.icon}" style="width:18px; color:#38bdf8;"></i> <span class="toc-cat-name">${s.name}</span></div>
+        <span class="toc-badge-page">p. ${s.page}</span>
+      </li>
+    `;
+  });
+
+  catalogData.categories.forEach((cat) => {
+    html += `
+      <li onclick="goToPageNumber(${cat.page}); closeTOCDrawer();">
+        <div>
+          <span class="toc-cat-num">${cat.num}</span>
+          <span class="toc-cat-name">${cat.name}</span>
+          <span class="toc-cat-count">(${cat.count})</span>
+        </div>
+        <span class="toc-badge-page">p. ${cat.page}</span>
+      </li>
+    `;
+  });
+
+  html += `
+    <li onclick="goToPageNumber(${totalPagesCount}); closeTOCDrawer();">
+      <div><i class="fas fa-address-book" style="width:18px; color:#38bdf8;"></i> <span class="toc-cat-name">Contact & Back Cover</span></div>
+      <span class="toc-badge-page">p. ${totalPagesCount}</span>
+    </li>
+  `;
+
+  listElem.innerHTML = html;
+}
+
+function populateThumbnailsDrawer() {
+  const container = document.getElementById("thumbnails-scroll");
+  if (!container || !catalogData) return;
+
+  let html = "";
+  catalogData.pages.forEach((p, idx) => {
+    html += `
+      <div class="thumbnail-item ${idx === 0 ? "active" : ""}" data-page-idx="${idx}" onclick="goToPageNumber(${p.page})">
+        <div class="thumb-img-frame">
+          <img src="${p.thumb}" alt="Page ${p.page}" loading="lazy" decoding="async" />
+        </div>
+        <span class="thumb-caption">${p.page}. ${p.label}</span>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+function updateThumbnailsActive(pageIdx) {
+  document.querySelectorAll(".thumbnail-item").forEach((el) => {
+    const idx = parseInt(el.dataset.pageIdx, 10);
+    el.classList.toggle("active", idx === pageIdx);
+  });
+  const activeEl = document.querySelector(`.thumbnail-item[data-page-idx="${pageIdx}"]`);
+  if (activeEl) {
+    activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+}
+
+/* ========================================================
+   ZOOM & PAN CONTROLS (READ TINY BARCODES & SPECS CLEARLY)
+   ======================================================== */
+function applyZoomTransform() {
+  const panLayer = document.getElementById("book-pan-layer");
+  const pill = document.getElementById("zoom-status-pill");
+  const levelText = document.getElementById("zoom-level-text");
+  const btnZoomIn = document.getElementById("btn-zoom-in");
+
+  if (!panLayer) return;
+
+  if (zoomScale <= 1) {
+    panX = 0;
+    panY = 0;
+    panLayer.style.transform = "";
+    panLayer.classList.remove("is-zoomed", "is-panning");
+    if (pill) pill.classList.remove("active");
+    if (btnZoomIn) btnZoomIn.classList.remove("active");
+  } else {
+    panLayer.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+    panLayer.classList.add("is-zoomed");
+    if (pill) pill.classList.add("active");
+    if (levelText) levelText.textContent = `${Math.round(zoomScale * 100)}%`;
+    if (btnZoomIn) btnZoomIn.classList.add("active");
+  }
+}
+
+function zoomIn() {
+  if (zoomIndex < ZOOM_STEPS.length - 1) {
+    zoomIndex++;
+    zoomScale = ZOOM_STEPS[zoomIndex];
+    applyZoomTransform();
+  }
+}
+
+function zoomOut() {
+  if (zoomIndex > 0) {
+    zoomIndex--;
+    zoomScale = ZOOM_STEPS[zoomIndex];
+    applyZoomTransform();
+  }
+}
+
+function resetZoom() {
+  zoomIndex = 0;
+  zoomScale = 1;
+  applyZoomTransform();
+}
+
+function setupPanHandlers() {
+  const stage = document.getElementById("flipbook-stage");
+  const panLayer = document.getElementById("book-pan-layer");
+  if (!stage || !panLayer) return;
+
+  // Capture pointer when zoomed so dragging pans smoothly instead of flipping
+  stage.addEventListener(
+    "mousedown",
+    (e) => {
+      if (zoomScale <= 1) return;
+      if (e.target.closest("button, a, input")) return;
+      isPanning = true;
+      panStartX = e.clientX - panX;
+      panStartY = e.clientY - panY;
+      panLayer.classList.add("is-panning");
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true
+  );
+
+  window.addEventListener("mousemove", (e) => {
+    if (!isPanning) return;
+    panX = e.clientX - panStartX;
+    panY = e.clientY - panStartY;
+    applyZoomTransform();
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!isPanning) return;
+    isPanning = false;
+    panLayer.classList.remove("is-panning");
+  });
+}
+
+/* ========================================================
+   ALL EVENT LISTENERS
    ======================================================== */
 function setupAllEventListeners() {
-  // 1. Stage Arrows
+  setupPanHandlers();
+
+  // Stage Arrows
   const stagePrev = document.getElementById("stage-prev-btn");
   const stageNext = document.getElementById("stage-next-btn");
-  if (stagePrev) stagePrev.onclick = () => pageFlipInstance && pageFlipInstance.flipPrev();
-  if (stageNext) stageNext.onclick = () => pageFlipInstance && pageFlipInstance.flipNext();
+  if (stagePrev) stagePrev.onclick = () => { resetZoom(); pageFlipInstance && pageFlipInstance.flipPrev(); };
+  if (stageNext) stageNext.onclick = () => { resetZoom(); pageFlipInstance && pageFlipInstance.flipNext(); };
 
-  // 2. Dock Nav Buttons
+  // Dock Navigation
   const btnFirst = document.getElementById("btn-first-page");
   const btnPrev = document.getElementById("btn-prev-page");
   const btnNext = document.getElementById("btn-next-page");
   const btnLast = document.getElementById("btn-last-page");
 
-  if (btnFirst) btnFirst.onclick = () => pageFlipInstance && pageFlipInstance.turnToPage(0);
-  if (btnPrev) btnPrev.onclick = () => pageFlipInstance && pageFlipInstance.flipPrev();
-  if (btnNext) btnNext.onclick = () => pageFlipInstance && pageFlipInstance.flipNext();
-  if (btnLast) btnLast.onclick = () => pageFlipInstance && pageFlipInstance.turnToPage(totalPagesCount - 1);
+  if (btnFirst) btnFirst.onclick = () => goToPageNumber(1);
+  if (btnPrev) btnPrev.onclick = () => { resetZoom(); pageFlipInstance && pageFlipInstance.flipPrev(); };
+  if (btnNext) btnNext.onclick = () => { resetZoom(); pageFlipInstance && pageFlipInstance.flipNext(); };
+  if (btnLast) btnLast.onclick = () => goToPageNumber(totalPagesCount);
 
-  // 3. Page Slider
-  const scrubber = document.getElementById("page-scrubber");
-  if (scrubber) {
-    scrubber.oninput = function () {
-      const target = parseInt(this.value, 10);
-      if (pageFlipInstance) pageFlipInstance.turnToPage(target);
-    };
+  // Page Input Jump
+  const pageInput = document.getElementById("page-jump-input");
+  if (pageInput) {
+    pageInput.addEventListener("focus", function () {
+      this.select();
+    });
+    pageInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        const num = parseInt(this.value.split("-")[0], 10);
+        if (!isNaN(num)) goToPageNumber(num);
+        this.blur();
+      }
+    });
   }
 
-  // 4. Keyboard Navigation
-  window.addEventListener("keydown", (e) => {
-    if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  // Page Slider
+  const scrubber = document.getElementById("page-scrubber");
+  if (scrubber) {
+    scrubber.addEventListener("input", function () {
+      goToPageNumber(parseInt(this.value, 10) + 1);
+    });
+  }
 
-    if (e.key === "ArrowLeft") {
-      if (pageFlipInstance) pageFlipInstance.flipPrev();
-    } else if (e.key === "ArrowRight") {
-      if (pageFlipInstance) pageFlipInstance.flipNext();
-    } else if (e.key === "f" || e.key === "F") {
-      toggleFullscreen();
-    } else if (e.key === "z" || e.key === "Z") {
-      toggleZoom();
-    } else if (e.key === "Escape") {
-      closeProductModal();
-      closeTOCDrawer();
-      closeThumbnailsDrawer();
-      closeSearchDropdown();
-      if (isZoomed) toggleZoom();
-    }
-  });
+  // Zoom Buttons
+  const btnZoomIn = document.getElementById("btn-zoom-in");
+  const btnZoomOut = document.getElementById("btn-zoom-out");
+  const btnZoomReset = document.getElementById("btn-zoom-reset");
+  if (btnZoomIn) btnZoomIn.onclick = zoomIn;
+  if (btnZoomOut) btnZoomOut.onclick = zoomOut;
+  if (btnZoomReset) btnZoomReset.onclick = resetZoom;
 
-  // 5. Sound FX Toggle
+  // Sound Toggle
   const btnSound = document.getElementById("btn-sound");
   if (btnSound) {
     btnSound.onclick = function () {
@@ -753,15 +628,7 @@ function setupAllEventListeners() {
     };
   }
 
-  // 6. Zoom Mode
-  const btnZoom = document.getElementById("btn-zoom");
-  if (btnZoom) btnZoom.onclick = toggleZoom;
-
-  // 7. Fullscreen Toggle
-  const btnFullscreen = document.getElementById("btn-fullscreen");
-  if (btnFullscreen) btnFullscreen.onclick = toggleFullscreen;
-
-  // 8. Theme Switcher (Light Studio / Dark Studio)
+  // Theme Toggle
   const btnTheme = document.getElementById("btn-theme-toggle");
   if (btnTheme) {
     btnTheme.onclick = function () {
@@ -772,74 +639,25 @@ function setupAllEventListeners() {
     };
   }
 
-  // 9. Instant Search with Dropdown Results
-  const searchInput = document.getElementById("flipbook-search-input");
-  const searchClear = document.getElementById("search-clear-btn");
-  const searchDropdown = document.getElementById("search-results-dropdown");
-
-  if (searchInput && searchDropdown) {
-    searchInput.addEventListener("input", function () {
-      const q = this.value.trim().toLowerCase();
-      if (searchClear) searchClear.classList.toggle("active", q.length > 0);
-
-      // Clear highlights
-      document.querySelectorAll(".editorial-product-card.search-match").forEach((c) => {
-        c.classList.remove("search-match");
-      });
-
-      if (!q) {
-        searchDropdown.classList.remove("open");
-        return;
-      }
-
-      const matches = allCatalogProducts.filter((p) =>
-        (p.name && p.name.toLowerCase().includes(q)) ||
-        (p.category && p.category.toLowerCase().includes(q))
-      );
-
-      if (matches.length === 0) {
-        searchDropdown.innerHTML = `<div style="padding: 12px; font-size: 0.8rem; color: #94a3b8; text-align: center;">Tidak ada produk yang cocok dengan "${q}".</div>`;
-        searchDropdown.classList.add("open");
-        return;
-      }
-
-      let dropHTML = "";
-      matches.slice(0, 8).forEach((item) => {
-        dropHTML += `
-          <div class="search-result-item" onclick="jumpToSearchResult(${item.id})">
-            <img src="${item.image}" alt="${item.name}" class="search-result-thumb" onerror="this.src='https://placehold.co/100?text=Produk'">
-            <div class="search-result-info">
-              <div class="search-result-name">${item.name}</div>
-              <div class="search-result-meta">
-                <span>${item.category}</span>
-                <span class="search-result-page">Lihat &rarr;</span>
-              </div>
-            </div>
-          </div>
-        `;
-      });
-
-      searchDropdown.innerHTML = dropHTML;
-      searchDropdown.classList.add("open");
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".flipbook-search-box")) {
-        searchDropdown.classList.remove("open");
-      }
-    });
-  }
-
-  if (searchClear) {
-    searchClear.onclick = function () {
-      if (searchInput) {
-        searchInput.value = "";
-        searchInput.dispatchEvent(new Event("input"));
+  // Share Current Page Link
+  const btnShare = document.getElementById("btn-share");
+  if (btnShare) {
+    btnShare.onclick = async () => {
+      const url = window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Page link copied to clipboard!");
+      } catch {
+        showToast("Link: " + url);
       }
     };
   }
 
-  // 10. Drawer Toggles
+  // Fullscreen Toggle
+  const btnFullscreen = document.getElementById("btn-fullscreen");
+  if (btnFullscreen) btnFullscreen.onclick = toggleFullscreen;
+
+  // TOC & Thumbnails Drawers
   const tocBtn = document.getElementById("toc-toggle-btn");
   const tocClose = document.getElementById("toc-close-btn");
   const btnThumbs = document.getElementById("btn-thumbnails");
@@ -857,107 +675,133 @@ function setupAllEventListeners() {
     };
   }
 
-  // 11. Print Button
-  const btnPrint = document.getElementById("btn-print-catalog");
-  if (btnPrint) {
-    btnPrint.onclick = () => {
-      if (confirm("Buka format katalog siap cetak?")) {
-        window.location.href = "products.html?action=print";
+  // Full-Text Search across 393 Products (Name, No., Barcode, Category)
+  const searchInput = document.getElementById("flipbook-search-input");
+  const searchClear = document.getElementById("search-clear-btn");
+  const searchDropdown = document.getElementById("search-results-dropdown");
+
+  if (searchInput && searchDropdown) {
+    searchInput.addEventListener("input", function () {
+      const q = this.value.trim().toLowerCase();
+      if (searchClear) searchClear.classList.toggle("active", q.length > 0);
+
+      if (!q || !catalogData) {
+        searchDropdown.classList.remove("open");
+        return;
+      }
+
+      const matches = catalogData.products.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.no === q ||
+          `no. ${p.no}`.includes(q) ||
+          (p.barcode && p.barcode.includes(q))
+      );
+
+      if (matches.length === 0) {
+        searchDropdown.innerHTML = `<div style="padding: 14px; font-size: 0.78rem; color: var(--bar-muted); text-align: center;">No products found for "${q}"</div>`;
+        searchDropdown.classList.add("open");
+        return;
+      }
+
+      let html = `<div class="search-results-header">${matches.length} product${matches.length > 1 ? "s" : ""} found</div>`;
+      matches.slice(0, 15).forEach((m) => {
+        html += `
+          <div class="search-result-item" onclick="jumpFromSearch(${m.page})">
+            <div class="search-result-info">
+              <div class="search-result-name">${m.name}</div>
+              <div class="search-result-meta">No. ${m.no} &bull; ${m.category}${m.barcode ? " &bull; " + m.barcode : ""}</div>
+            </div>
+            <span class="search-result-page">p. ${m.page}</span>
+          </div>
+        `;
+      });
+
+      searchDropdown.innerHTML = html;
+      searchDropdown.classList.add("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".flipbook-search-box")) {
+        searchDropdown.classList.remove("open");
+      }
+    });
+  }
+
+  if (searchClear) {
+    searchClear.onclick = () => {
+      if (searchInput) {
+        searchInput.value = "";
+        searchInput.dispatchEvent(new Event("input"));
       }
     };
   }
 
-  // 12. Hint Banner dismiss
+  // Keyboard Shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+    if (e.key === "ArrowLeft") {
+      resetZoom();
+      pageFlipInstance && pageFlipInstance.flipPrev();
+    } else if (e.key === "ArrowRight") {
+      resetZoom();
+      pageFlipInstance && pageFlipInstance.flipNext();
+    } else if (e.key === "+" || e.key === "=") {
+      zoomIn();
+    } else if (e.key === "-") {
+      zoomOut();
+    } else if (e.key === "f" || e.key === "F") {
+      toggleFullscreen();
+    } else if (e.key === "Escape") {
+      resetZoom();
+      closeTOCDrawer();
+      closeThumbnailsDrawer();
+      if (searchDropdown) searchDropdown.classList.remove("open");
+    }
+  });
+
+  // Auto-hide hint banner after 6s
   const hint = document.getElementById("reader-hint");
   if (hint) {
-    setTimeout(() => hint.classList.add("hide"), 7000);
+    setTimeout(() => hint.classList.add("hide"), 6000);
   }
 }
 
-function closeSearchDropdown() {
+function jumpFromSearch(pageNum) {
   const dd = document.getElementById("search-results-dropdown");
   if (dd) dd.classList.remove("open");
-}
-
-function jumpToSearchResult(productId) {
-  closeSearchDropdown();
-  const card = document.querySelector(`.editorial-product-card[data-id="${productId}"]`);
-  if (!card) return;
-
-  const page = card.closest(".catalog-page");
-  if (!page) return;
-
-  const allPages = Array.from(document.querySelectorAll("#flipbook .catalog-page"));
-  const targetPageIdx = allPages.indexOf(page);
-
-  if (targetPageIdx !== -1 && pageFlipInstance) {
-    pageFlipInstance.turnToPage(targetPageIdx);
-    setTimeout(() => {
-      card.classList.add("search-match");
-    }, 400);
-  }
+  goToPageNumber(pageNum);
 }
 
 /* ========================================================
-   WEB AUDIO API: REALISTIC PAPER FLIP SOUND
+   DRAWERS, FULLSCREEN, TOAST & SOUND SYNTHESIZER
    ======================================================== */
-function playPaperFlipSound() {
-  if (!isAudioEnabled) return;
-  try {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-
-    const duration = 0.16;
-    const bufferSize = audioCtx.sampleRate * duration;
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-
-    for (let i = 0; i < bufferSize; i++) {
-      const decay = Math.exp(-i / (bufferSize * 0.3));
-      data[i] = (Math.random() * 2 - 1) * decay;
-    }
-
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(850, audioCtx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + duration);
-    filter.Q.value = 1.6;
-
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(0.24, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    noise.start();
-  } catch (e) {}
+function openTOCDrawer() {
+  document.getElementById("toc-drawer")?.classList.add("open");
+  document.getElementById("drawer-overlay")?.classList.add("active");
 }
 
-/* ========================================================
-   ZOOM & FULLSCREEN CONTROLS
-   ======================================================== */
-function toggleZoom() {
-  const centerStage = document.getElementById("book-stage-center");
-  const zoomBtn = document.getElementById("btn-zoom");
-  if (!centerStage) return;
+function closeTOCDrawer() {
+  document.getElementById("toc-drawer")?.classList.remove("open");
+  document.getElementById("drawer-overlay")?.classList.remove("active");
+}
 
-  isZoomed = !isZoomed;
-  centerStage.classList.toggle("zoomed", isZoomed);
-  if (zoomBtn) {
-    zoomBtn.classList.toggle("active", isZoomed);
-    zoomBtn.innerHTML = isZoomed
-      ? '<i class="fas fa-search-minus"></i>'
-      : '<i class="fas fa-search-plus"></i>';
+function toggleThumbnailsDrawer() {
+  const drawer = document.getElementById("thumbnails-drawer");
+  const btn = document.getElementById("btn-thumbnails");
+  if (!drawer) return;
+  const isOpen = drawer.classList.toggle("open");
+  btn?.classList.toggle("active", isOpen);
+  if (isOpen && pageFlipInstance) {
+    updateThumbnailsActive(pageFlipInstance.getCurrentPageIndex());
   }
+}
+
+function closeThumbnailsDrawer() {
+  document.getElementById("thumbnails-drawer")?.classList.remove("open");
+  document.getElementById("btn-thumbnails")?.classList.remove("active");
 }
 
 function toggleFullscreen() {
@@ -966,14 +810,13 @@ function toggleFullscreen() {
   if (!app) return;
 
   if (!document.fullscreenElement) {
-    if (app.requestFullscreen) app.requestFullscreen();
-    else if (app.webkitRequestFullscreen) app.webkitRequestFullscreen();
+    (app.requestFullscreen || app.webkitRequestFullscreen)?.call(app);
     if (fsBtn) {
       fsBtn.classList.add("active");
       fsBtn.innerHTML = '<i class="fas fa-compress"></i>';
     }
   } else {
-    if (document.exitFullscreen) document.exitFullscreen();
+    document.exitFullscreen?.();
     if (fsBtn) {
       fsBtn.classList.remove("active");
       fsBtn.innerHTML = '<i class="fas fa-expand"></i>';
@@ -981,186 +824,47 @@ function toggleFullscreen() {
   }
 }
 
-/* ========================================================
-   DRAWERS: TABLE OF CONTENTS & THUMBNAILS
-   ======================================================== */
-function openTOCDrawer() {
-  const drawer = document.getElementById("toc-drawer");
-  const overlay = document.getElementById("drawer-overlay");
-  if (drawer) drawer.classList.add("open");
-  if (overlay) overlay.classList.add("active");
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("flipbook-toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-function closeTOCDrawer() {
-  const drawer = document.getElementById("toc-drawer");
-  const overlay = document.getElementById("drawer-overlay");
-  if (drawer) drawer.classList.remove("open");
-  if (overlay) overlay.classList.remove("active");
-}
+function playPaperFlipSound() {
+  if (!isAudioEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
 
-function populateTOCDrawer(tocData) {
-  const listElem = document.getElementById("toc-list");
-  if (!listElem) return;
+    const duration = 0.16;
+    const bufferSize = audioCtx.sampleRate * duration;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
 
-  let html = `
-    <li onclick="pageFlipInstance && pageFlipInstance.turnToPage(0); closeTOCDrawer();">
-      <span class="toc-cat-name"><i class="fas fa-book"></i> Sampul Depan (Cover)</span>
-      <span class="toc-badge-page">Hal. 1</span>
-    </li>
-    <li onclick="pageFlipInstance && pageFlipInstance.turnToPage(1); closeTOCDrawer();">
-      <span class="toc-cat-name"><i class="fas fa-building"></i> Profil Perusahaan &amp; Nilai</span>
-      <span class="toc-badge-page">Hal. 2</span>
-    </li>
-    <li onclick="pageFlipInstance && pageFlipInstance.turnToPage(2); closeTOCDrawer();">
-      <span class="toc-cat-name"><i class="fas fa-list-ol"></i> Daftar Isi Lengkap</span>
-      <span class="toc-badge-page">Hal. 3</span>
-    </li>
-  `;
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+    }
 
-  tocData.forEach((item) => {
-    html += `
-      <li onclick="pageFlipInstance && pageFlipInstance.turnToPage(${item.pageIndex}); closeTOCDrawer();">
-        <div>
-          <span class="toc-cat-name">${item.category}</span>
-          <span class="toc-cat-count">(${item.count} produk)</span>
-        </div>
-        <span class="toc-badge-page">Hal. ${item.pageIndex + 1}</span>
-      </li>
-    `;
-  });
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
 
-  html += `
-    <li onclick="pageFlipInstance && pageFlipInstance.turnToPage(${totalPagesCount - 2}); closeTOCDrawer();">
-      <span class="toc-cat-name"><i class="fas fa-truck-fast"></i> Alur Pemesanan &amp; Ekspor</span>
-      <span class="toc-badge-page">Hal. ${totalPagesCount - 1}</span>
-    </li>
-    <li onclick="pageFlipInstance && pageFlipInstance.turnToPage(${totalPagesCount - 1}); closeTOCDrawer();">
-      <span class="toc-cat-name"><i class="fas fa-address-book"></i> Kontak &amp; Sampul Belakang</span>
-      <span class="toc-badge-page">Hal. ${totalPagesCount}</span>
-    </li>
-  `;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(880, audioCtx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(320, audioCtx.currentTime + duration);
+    filter.Q.value = 1.6;
 
-  listElem.innerHTML = html;
-}
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
 
-function toggleThumbnailsDrawer() {
-  const drawer = document.getElementById("thumbnails-drawer");
-  const btn = document.getElementById("btn-thumbnails");
-  if (!drawer) return;
-
-  const isOpen = drawer.classList.toggle("open");
-  if (btn) btn.classList.toggle("active", isOpen);
-
-  if (isOpen && pageFlipInstance) {
-    updateThumbnailsActive(pageFlipInstance.getCurrentPageIndex());
-  }
-}
-
-function closeThumbnailsDrawer() {
-  const drawer = document.getElementById("thumbnails-drawer");
-  const btn = document.getElementById("btn-thumbnails");
-  if (drawer) drawer.classList.remove("open");
-  if (btn) btn.classList.remove("active");
-}
-
-function populateThumbnailsDrawer(total) {
-  const container = document.getElementById("thumbnails-scroll");
-  if (!container) return;
-
-  let html = "";
-  for (let i = 0; i < total; i++) {
-    let title = `Hal. ${i + 1}`;
-    if (i === 0) title = "Cover Depan";
-    else if (i === 1) title = "Profil";
-    else if (i === 2) title = "Daftar Isi";
-    else if (i === total - 2) title = "Cara Pesan";
-    else if (i === total - 1) title = "Cover Belakang";
-
-    html += `
-      <div class="thumbnail-item ${i === 0 ? "active" : ""}" data-page="${i}" onclick="jumpToPageThumb(${i})">
-        <i class="fas fa-file-lines" style="color: #94a3b8; font-size: 1.5rem; margin-bottom: 4px;"></i>
-        <span class="thumb-title">${title}</span>
-        <span class="thumb-num">${i + 1}</span>
-      </div>
-    `;
-  }
-  container.innerHTML = html;
-}
-
-function jumpToPageThumb(pageIdx) {
-  if (pageFlipInstance) pageFlipInstance.turnToPage(pageIdx);
-  updateThumbnailsActive(pageIdx);
-}
-
-function updateThumbnailsActive(pageIdx) {
-  document.querySelectorAll(".thumbnail-item").forEach((item) => {
-    const p = parseInt(item.dataset.page, 10);
-    item.classList.toggle("active", p === pageIdx);
-  });
-  const activeThumb = document.querySelector(`.thumbnail-item[data-page="${pageIdx}"]`);
-  if (activeThumb) {
-    activeThumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }
-}
-
-/* ========================================================
-   PRODUCT MODAL (QUICK VIEW & ORDER INQUIRY)
-   ======================================================== */
-function openProductModal(productId) {
-  const product = allCatalogProducts.find((p) => p.id === productId);
-  if (!product) return;
-
-  const modal = document.getElementById("product-detail-modal");
-  const content = document.getElementById("product-modal-content");
-  if (!modal || !content) return;
-
-  const skuCode = `FRZ-${String(product.id).padStart(3, "0")}`;
-  const starsHTML = generateStarsHTML(product.rating || 4.7);
-  const waMsg = encodeURIComponent(
-    `Halo Fortune Reef Zona, saya tertarik dengan produk "${product.name}" (${skuCode}) yang ada di Katalog Ekspor Resmi. Bisakah saya meminta daftar harga grosir (FOB/CIF) serta ketersediaan stoknya?`
-  );
-  const emailSubject = encodeURIComponent(`Inquiry Produk Ekspor: ${product.name} (${skuCode})`);
-  const emailBody = encodeURIComponent(
-    `Halo Tim Fortune Reef Zona,\n\nSaya ingin meminta penawaran harga grosir untuk produk berikut:\n- Nama Produk: ${product.name}\n- SKU: ${skuCode}\n- Kategori: ${product.category}\n\nMohon informasi lead time pengiriman dan ketentuan pemesanan ekspor.\n\nTerima kasih.`
-  );
-
-  content.innerHTML = `
-    <div class="modal-img-col">
-      <img src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/400x400?text=Produk+FMCG'">
-    </div>
-    <div class="modal-info-col">
-      <span class="modal-badge-cat"><i class="fas fa-tag"></i> ${product.category} &bull; ${skuCode}</span>
-      <h3 class="modal-product-title">${product.name}</h3>
-      <div class="modal-rating-row">
-        <span class="stars">${starsHTML}</span>
-        <span style="font-weight: 700; color: #1e293b;">${product.rating || 4.7} / 5.0</span>
-        <span style="color: #64748b;">(${product.reviewCount || 100}+ ulasan ekspor)</span>
-      </div>
-      <div class="modal-desc-text">
-        Produk <strong>${product.name}</strong> siap didistribusikan secara global dengan jaminan keaslian merek dan masa kedaluwarsa panjang. Tersedia opsi pengiriman peti kemas (FCL) maupun muatan parsial (LCL) dengan perlindungan kemasan bersertifikat internasional.
-      </div>
-      <div class="modal-action-buttons">
-        <a href="https://wa.me/6281234567890?text=${waMsg}" target="_blank" class="btn-modal-wa">
-          <i class="fab fa-whatsapp"></i> Hubungi WhatsApp untuk Harga Grosir
-        </a>
-        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=fortunereefzona@gmail.com&su=${emailSubject}&body=${emailBody}" target="_blank" class="btn-modal-email">
-          <i class="fas fa-envelope"></i> Kirim Permintaan Penawaran (Email)
-        </a>
-      </div>
-    </div>
-  `;
-
-  modal.classList.add("active");
-
-  const closeBtn = document.getElementById("modal-close-btn");
-  if (closeBtn) closeBtn.onclick = closeProductModal;
-
-  modal.onclick = (e) => {
-    if (e.target === modal) closeProductModal();
-  };
-}
-
-function closeProductModal() {
-  const modal = document.getElementById("product-detail-modal");
-  if (modal) modal.classList.remove("active");
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start();
+  } catch {}
 }

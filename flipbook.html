@@ -1,35 +1,32 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Katalog Ekspor Digital Flipbook - Fortune Reef Zona</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Product Catalogue 2026 — PT Fortune Reef Zona | Digital Flipbook</title>
     <link rel="icon" href="image/Logo.png" type="image/png" />
 
     <!-- SEO Meta Tags -->
     <meta
       name="description"
-      content="Katalog Flipbook Digital Resmi Fortune Reef Zona. Jelajahi 800+ produk FMCG ekspor global dalam format majalah 2 halaman interaktif dengan efek balik realistis."
+      content="PT Fortune Reef Zona Product Catalogue 2026 — Interactive 50-page digital flipbook featuring 393 FMCG export products and Indonesian local commodities with complete carton and container loading data."
     />
     <meta
       name="keywords"
-      content="katalog FMCG, flipbook digital, Fortune Reef Zona, ekspor produk Indonesia, wholesale FMCG"
+      content="Fortune Reef Zona, Product Catalogue 2026, FMCG export catalog, Indonesian commodities, flipbook, wholesale FMCG"
     />
-    <meta name="author" content="Fortune Reef Zona" />
+    <meta name="author" content="PT Fortune Reef Zona" />
 
     <!-- Open Graph -->
-    <meta
-      property="og:title"
-      content="Katalog Ekspor Digital Flipbook - Fortune Reef Zona"
-    />
+    <meta property="og:title" content="Product Catalogue 2026 — PT Fortune Reef Zona" />
     <meta
       property="og:description"
-      content="Pengalaman membaca katalog ekspor FMCG Fortune Reef Zona layaknya majalah fisik berkualitas tinggi."
+      content="Explore 393 FMCG export products with full carton specs and 20FT/40FT container loading capacity in our interactive digital flipbook."
     />
-    <meta property="og:image" content="image/Logo.png" />
+    <meta property="og:image" content="assets/catalogue-pages/page-01.webp" />
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="flipbook.css?v=6" />
+    <link rel="stylesheet" href="flipbook.css?v=7" />
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
@@ -37,11 +34,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
-    <!-- StPageFlip Library (Local with CDN Fallback) -->
+    <!-- StPageFlip Engine -->
     <script src="lib/page-flip.browser.js"></script>
     <script>
       if (typeof St === "undefined" || !St.PageFlip) {
@@ -52,293 +49,291 @@
     </script>
   </head>
   <body class="flipbook-body">
-    <!-- Flipbook Application Viewport -->
     <div class="flipbook-app" id="flipbook-app">
-      <!-- Top Navigation & Utility Bar -->
+      <!-- Slim Minimalist Topbar (Heyzine-inspired) -->
       <header class="flipbook-topbar">
         <div class="topbar-left">
-          <a href="index.html" class="brand-header-link" title="Halaman Utama">
+          <a href="index.html" class="brand-header-link" title="Back to Home">
             <img
               src="image/Logo.png"
-              alt="Fortune Reef Zona Logo"
+              alt="Fortune Reef Zona"
               class="brand-logo-img"
               onerror="this.style.display='none'"
             />
             <div class="brand-header-text">
               <h1>Fortune Reef Zona</h1>
-              <span>Official Export Catalogue</span>
+              <span>Product Catalogue 2026</span>
             </div>
           </a>
-          <a
-            href="products.html"
-            class="btn-back-grid"
-            title="Beralih ke Tampilan Galeri Biasa"
-          >
-            <i class="fas fa-th"></i>
-            <span>Mode Grid</span>
+          <a href="products.html" class="topbar-pill-btn" title="View Product Gallery">
+            <i class="fas fa-th-large"></i>
+            <span>Products</span>
           </a>
         </div>
 
-        <!-- Center Category Selector -->
+        <!-- Category Quick-Jump Selector -->
         <div class="topbar-center">
           <div class="category-dropdown-wrapper">
             <button
               class="category-dropdown-btn"
               id="category-dropdown-btn"
               type="button"
+              aria-haspopup="listbox"
             >
-              <span id="current-category-label">
-                <i class="fas fa-layer-group" style="margin-right: 6px; color: var(--frz-accent);"></i>
-                Semua Kategori (Katalog Lengkap)
+              <span class="cat-btn-left">
+                <i class="fas fa-book-open" style="color: var(--frz-accent);"></i>
+                <span id="current-section-label">Cover &bull; Page 1</span>
               </span>
-              <i class="fas fa-chevron-down" style="font-size: 0.75rem;"></i>
+              <i class="fas fa-chevron-down" style="font-size: 0.7rem; opacity: 0.7;"></i>
             </button>
             <div class="category-dropdown-menu" id="category-dropdown-menu">
-              <!-- Dynamically populated via JS -->
+              <!-- Populated from catalogue-index.json -->
             </div>
           </div>
         </div>
 
-        <!-- Right Tools: Search, Theme Toggle & TOC -->
+        <!-- Search, WhatsApp, Download & TOC -->
         <div class="topbar-right">
-          <!-- Search Box -->
           <div class="flipbook-search-box">
             <i class="fas fa-search search-icon"></i>
             <input
               type="text"
               id="flipbook-search-input"
-              placeholder="Cari 800+ produk ekspor..."
+              placeholder="Search product, No., barcode..."
               autocomplete="off"
             />
-            <button
-              id="search-clear-btn"
-              class="search-clear"
-              title="Hapus pencarian"
-            >
+            <button id="search-clear-btn" class="search-clear" title="Clear search">
               <i class="fas fa-times"></i>
             </button>
-
-            <!-- Instant Search Dropdown Popover -->
-            <div class="search-results-dropdown" id="search-results-dropdown">
-              <!-- Dynamically populated via JS -->
-            </div>
+            <div class="search-results-dropdown" id="search-results-dropdown"></div>
           </div>
 
-          <!-- Light / Dark Theme Switcher -->
+          <a
+            href="https://wa.me/6285774444805?text=Hello%20PT%20Fortune%20Reef%20Zona%2C%20I%20am%20viewing%20your%202026%20Product%20Catalogue%20and%20would%20like%20to%20request%20a%20quotation."
+            target="_blank"
+            rel="noopener"
+            class="topbar-pill-btn btn-wa-top"
+            title="Inquire via WhatsApp (+62 857-7444-4805)"
+          >
+            <i class="fab fa-whatsapp"></i>
+            <span>Inquire</span>
+          </a>
+
           <button
             id="btn-theme-toggle"
-            class="btn-theme-toggle"
-            title="Ganti Mode Pencahayaan (Studio Dark / Light)"
+            class="topbar-icon-btn"
+            title="Switch Light / Dark Studio"
           >
-            <i class="fas fa-sun"></i>
+            <i class="fas fa-moon"></i>
           </button>
 
-          <!-- Slide-out Table of Contents Button -->
           <button
             id="toc-toggle-btn"
-            class="btn-back-grid"
-            title="Buka Daftar Isi Lengkap"
+            class="topbar-pill-btn"
+            title="Table of Contents"
           >
             <i class="fas fa-list-ul"></i>
-            <span>Daftar Isi</span>
+            <span>Contents</span>
           </button>
         </div>
       </header>
 
       <!-- Main Flipbook Reading Stage -->
       <main class="flipbook-stage" id="flipbook-stage">
-        <!-- Human Guidance Hint Banner -->
+        <!-- Subtle Hint Toast -->
         <div class="reader-hint-banner" id="reader-hint">
-          <i class="fas fa-hand-pointer" style="color: var(--frz-accent);"></i>
-          <span>
-            <strong>Tips:</strong> Klik atau tarik sudut lembar buku untuk membalik layaknya majalah fisik, atau gunakan tombol panah keyboard &larr; / &rarr;.
-          </span>
+          <i class="fas fa-hand-pointer"></i>
+          <span>Drag or click page corners to flip &bull; Use <strong>&larr; &rarr;</strong> keys or zoom to read carton specs</span>
         </div>
 
-        <!-- Floating Left Stage Arrow -->
+        <!-- Zoom Indicator Pill (Visible only when zoomed) -->
+        <div class="zoom-status-pill" id="zoom-status-pill">
+          <span id="zoom-level-text">150%</span>
+          <span class="zoom-hint">&bull; Drag to pan</span>
+          <button id="btn-zoom-reset" title="Reset Zoom (Esc)">Reset</button>
+        </div>
+
+        <!-- Floating Left Arrow -->
         <button
           class="stage-arrow-btn prev-btn"
           id="stage-prev-btn"
-          aria-label="Halaman Sebelumnya"
-          title="Halaman Sebelumnya (&larr;)"
+          aria-label="Previous Page"
+          title="Previous Page (←)"
         >
           <i class="fas fa-chevron-left"></i>
         </button>
 
-        <!-- Center 3D Book Stage -->
-        <div class="book-stage-center book-closed cover-front-centered" id="book-stage-center">
-          <!-- Loading Screen -->
-          <div class="flipbook-loader" id="flipbook-loader">
-            <div class="book-spine-loader">
-              <div class="page-loader-leaf"></div>
-              <div class="page-loader-leaf"></div>
-              <div class="page-loader-leaf"></div>
-            </div>
-            <p style="font-weight: 700; font-size: 1.05rem; margin-top: 14px;">
-              Mempersiapkan Katalog Ekspor Fortune Reef Zona...
-            </p>
-            <span class="loader-sub">Menyusun 800+ produk ke dalam majalah digital...</span>
+        <!-- Pan & Zoom Viewport -->
+        <div class="book-pan-layer" id="book-pan-layer">
+          <div class="book-stage-center book-closed cover-front-centered" id="book-stage-center">
+            <!-- Physical Book Thickness Edges (shown when open) -->
+            <div class="book-physical-edges"></div>
+
+            <!-- StPageFlip Container -->
+            <div id="flipbook"></div>
+
+            <!-- Subtle Center Spine Shadow (shown when open) -->
+            <div class="book-spine-crease"></div>
           </div>
-
-          <!-- Simulated Paper Stack Thickness Edges -->
-          <div class="book-physical-edges"></div>
-
-          <!-- StPageFlip Target Container -->
-          <div id="flipbook">
-            <!-- Pages injected dynamically by flipbook.js -->
-          </div>
-
-          <!-- Realistic Spine Crease Shadow -->
-          <div class="book-spine-crease"></div>
         </div>
 
-        <!-- Floating Right Stage Arrow -->
+        <!-- Floating Right Arrow -->
         <button
           class="stage-arrow-btn next-btn"
           id="stage-next-btn"
-          aria-label="Halaman Selanjutnya"
-          title="Halaman Selanjutnya (&rarr;)"
+          aria-label="Next Page"
+          title="Next Page (→)"
         >
           <i class="fas fa-chevron-right"></i>
         </button>
       </main>
 
-      <!-- Bottom Floating Controls Dock -->
+      <!-- Heyzine-Style Bottom Floating Dock -->
       <footer class="flipbook-controls-dock" id="flipbook-controls-dock">
-        <!-- Navigation Buttons -->
         <div class="dock-group">
-          <button id="btn-first-page" class="dock-btn" title="Halaman Pertama">
+          <button id="btn-first-page" class="dock-btn" title="First Page (Cover)">
             <i class="fas fa-angle-double-left"></i>
           </button>
-          <button id="btn-prev-page" class="dock-btn" title="Halaman Sebelumnya (&larr;)">
+          <button id="btn-prev-page" class="dock-btn" title="Previous Page (←)">
             <i class="fas fa-chevron-left"></i>
           </button>
         </div>
 
         <div class="dock-separator"></div>
 
-        <!-- Spread Indicator & Scrubber -->
-        <div class="dock-group">
-          <div class="dock-spread-indicator" id="dock-spread-label">
-            Memuat halaman...
+        <!-- Page Jump & Scrubber -->
+        <div class="dock-group dock-page-controls">
+          <div class="page-input-wrap" title="Type page number and press Enter">
+            <input
+              type="text"
+              inputmode="numeric"
+              id="page-jump-input"
+              value="1"
+              aria-label="Current page"
+            />
+            <span class="page-total-sep">/</span>
+            <span id="total-pages-label">50</span>
           </div>
           <input
             type="range"
             id="page-scrubber"
             min="0"
-            max="1"
+            max="49"
             value="0"
             class="dock-page-slider"
-            title="Geser cepat antar halaman"
+            title="Slide to browse pages"
           />
         </div>
 
         <div class="dock-separator"></div>
 
-        <!-- Next / Tools -->
         <div class="dock-group">
-          <button id="btn-next-page" class="dock-btn" title="Halaman Selanjutnya (&rarr;)">
+          <button id="btn-next-page" class="dock-btn" title="Next Page (→)">
             <i class="fas fa-chevron-right"></i>
           </button>
-          <button id="btn-last-page" class="dock-btn" title="Halaman Terakhir">
+          <button id="btn-last-page" class="dock-btn" title="Last Page (Back Cover)">
             <i class="fas fa-angle-double-right"></i>
           </button>
 
           <div class="dock-separator"></div>
 
-          <!-- Paper Rustle Sound Effect -->
-          <button
-            id="btn-sound"
-            class="dock-btn active"
-            title="Efek Suara Lembar Kertas Asli"
-          >
-            <i class="fas fa-volume-up"></i>
+          <!-- Thumbnails Filmstrip -->
+          <button id="btn-thumbnails" class="dock-btn" title="Page Thumbnails">
+            <i class="fas fa-th"></i>
           </button>
 
-          <!-- Zoom Toggle -->
-          <button
-            id="btn-zoom"
-            class="dock-btn"
-            title="Perbesar / Zoom Baca Halaman (Z)"
-          >
+          <!-- Zoom Controls -->
+          <button id="btn-zoom-out" class="dock-btn" title="Zoom Out (-)">
+            <i class="fas fa-search-minus"></i>
+          </button>
+          <button id="btn-zoom-in" class="dock-btn" title="Zoom In (+)">
             <i class="fas fa-search-plus"></i>
           </button>
 
-          <!-- Thumbnails Drawer -->
-          <button
-            id="btn-thumbnails"
-            class="dock-btn"
-            title="Pratinjau Seluruh Lembar Halaman"
-          >
-            <i class="fas fa-th-large"></i>
+          <!-- Sound FX -->
+          <button id="btn-sound" class="dock-btn active" title="Toggle Page Flip Sound">
+            <i class="fas fa-volume-up"></i>
           </button>
 
-          <!-- Print / PDF -->
-          <button
-            id="btn-print-catalog"
-            class="dock-btn"
-            title="Format Cetak / PDF Katalog"
-          >
-            <i class="fas fa-print"></i>
+          <!-- Share Page Link -->
+          <button id="btn-share" class="dock-btn" title="Copy Link to Current Page">
+            <i class="fas fa-share-alt"></i>
           </button>
+
+          <!-- Download Full PDF -->
+          <a
+            id="btn-download-pdf"
+            href="assets/FRZ-Product-Catalogue-2026.pdf"
+            download="PT-Fortune-Reef-Zona-Product-Catalogue-2026.pdf"
+            class="dock-btn"
+            title="Download Full PDF Catalogue"
+          >
+            <i class="fas fa-download"></i>
+          </a>
 
           <!-- Fullscreen -->
-          <button
-            id="btn-fullscreen"
-            class="dock-btn"
-            title="Layar Penuh / Fullscreen (F)"
-          >
+          <button id="btn-fullscreen" class="dock-btn" title="Fullscreen (F)">
             <i class="fas fa-expand"></i>
           </button>
         </div>
       </footer>
     </div>
 
+    <!-- Loading Overlay -->
+    <div class="flipbook-loader" id="flipbook-loader">
+      <div class="book-spine-loader">
+        <div class="page-loader-leaf"></div>
+        <div class="page-loader-leaf"></div>
+        <div class="page-loader-leaf"></div>
+      </div>
+      <p class="loader-title">Loading Product Catalogue 2026...</p>
+      <span class="loader-sub">PT Fortune Reef Zona &bull; 50 Pages &bull; 393 Products</span>
+    </div>
+
+    <!-- Toast Notification (for Share Copy Link etc.) -->
+    <div class="flipbook-toast" id="flipbook-toast"></div>
+
     <!-- Table of Contents Slide-out Drawer -->
     <aside class="toc-drawer" id="toc-drawer">
       <div class="toc-header">
         <div class="toc-header-title">
           <i class="fas fa-book-bookmark" style="color: var(--frz-accent);"></i>
-          <h3>Daftar Isi Katalog</h3>
+          <div>
+            <h3>Table of Contents</h3>
+            <span>393 products &bull; 7 categories &bull; 50 pages</span>
+          </div>
         </div>
-        <button id="toc-close-btn" class="drawer-close-btn" title="Tutup">
+        <button id="toc-close-btn" class="drawer-close-btn" title="Close">
           <i class="fas fa-times"></i>
         </button>
       </div>
       <div class="toc-content">
-        <ul class="toc-list" id="toc-list">
-          <!-- Dynamically populated via JS -->
-        </ul>
+        <ul class="toc-list" id="toc-list"></ul>
+      </div>
+      <div class="toc-footer">
+        <a
+          href="assets/FRZ-Product-Catalogue-2026.pdf"
+          download="PT-Fortune-Reef-Zona-Product-Catalogue-2026.pdf"
+          class="btn-toc-download"
+        >
+          <i class="fas fa-file-pdf"></i> Download PDF Catalogue (6.5 MB)
+        </a>
       </div>
     </aside>
     <div class="drawer-overlay" id="drawer-overlay"></div>
 
-    <!-- Thumbnails Bottom Drawer -->
+    <!-- Real Visual Thumbnails Bottom Drawer -->
     <div class="thumbnails-drawer" id="thumbnails-drawer">
       <div class="thumbnails-header">
-        <h4><i class="fas fa-images"></i> Pratinjau Seluruh Halaman Katalog</h4>
-        <button id="thumbnails-close-btn" class="drawer-close-btn" title="Tutup">
+        <h4><i class="fas fa-images"></i> All Pages (50)</h4>
+        <button id="thumbnails-close-btn" class="drawer-close-btn" title="Close">
           <i class="fas fa-times"></i>
         </button>
       </div>
-      <div class="thumbnails-scroll" id="thumbnails-scroll">
-        <!-- Dynamically populated via JS -->
-      </div>
+      <div class="thumbnails-scroll" id="thumbnails-scroll"></div>
     </div>
 
-    <!-- Product Quick View & Inquiry Modal -->
-    <div class="product-modal" id="product-detail-modal">
-      <div class="product-modal-dialog">
-        <button class="modal-close-btn" id="modal-close-btn" title="Tutup">
-          <i class="fas fa-times"></i>
-        </button>
-        <div class="product-modal-body" id="product-modal-content">
-          <!-- Dynamically populated via JS -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Scripts -->
-    <script src="flipbook.js?v=6"></script>
+    <!-- Controller Script -->
+    <script src="flipbook.js?v=7"></script>
   </body>
 </html>
