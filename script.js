@@ -620,7 +620,7 @@ function printCatalog() {
           </div>
         </div>
         <div class="print-header-details">
-          <p>Citra Grand Cibubur CBD Ruko Marquette AR1 No. 27, Bekasi</p>
+          <p>Kp. Bunisari, RT 08 / RW 08, Cibinong, Bogor Regency, West Java 16911</p>
           <p>Email: fortunereefzona@gmail.com &nbsp;|&nbsp; WA: +62 812-3456-7890</p>
         </div>
       </div>
