@@ -141,14 +141,15 @@ function buildCategoryHTML(category, items, allCats) {
   return `<!doctype html>
 <html lang="en" data-base="../">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=${GTM_ID}"></script>
+    <!-- Google Tag Manager & Google Analytics 4 -->
     <script>
       window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', '${GA4_ID}');
     </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=${GTM_ID}"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${esc(meta.headline)} | PT Fortune Reef Zona</title>
