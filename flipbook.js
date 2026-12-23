@@ -868,3 +868,132 @@ function playPaperFlipSound() {
     noise.start();
   } catch {}
 }
+
+/* ========================================================
+   GA4 EVENT TRACKING & PDF LEAD CAPTURE GATE (FLIPBOOK)
+   ======================================================== */
+const FLIPBOOK_LEAD_ENDPOINT = ""; // Optional: Google Apps Script / Formspree / Supabase webhook URL
+
+function trackFlipbookEvent(name, params = {}) {
+  try {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", name, { page_path: location.pathname, ...params });
+    }
+  } catch {}
+}
+
+function initFlipbookTrackingAndGate() {
+  // WhatsApp & Email clicks
+  document.addEventListener("click", (e) => {
+    const waEl = e.target.closest('a[href*="wa.me"]');
+    if (waEl) {
+      trackFlipbookEvent("click_whatsapp", { button_location: "flipbook_topbar" });
+    }
+    const mailEl = e.target.closest('a[href^="mailto:"]');
+    if (mailEl) {
+      trackFlipbookEvent("click_email", { button_location: "flipbook" });
+    }
+  });
+
+  // Debounced search tracking
+  const searchInput = document.getElementById("flipbook-search-input");
+  if (searchInput) {
+    let searchGaTimer = null;
+    searchInput.addEventListener("input", function () {
+      clearTimeout(searchGaTimer);
+      const q = this.value.trim();
+      searchGaTimer = setTimeout(() => {
+        if (q.length >= 2) {
+          trackFlipbookEvent("search_product", { search_term: q, source: "flipbook" });
+        }
+      }, 650);
+    });
+  }
+
+  // PDF Download Lead Capture Gate (shared localStorage key with main site)
+  document.addEventListener("click", (e) => {
+    const pdfLink = e.target.closest('a[href*="FRZ-Product-Catalogue-2026.pdf"]');
+    if (!pdfLink) return;
+    const pdfHref = pdfLink.getAttribute("href");
+    const loc = pdfLink.closest(".toc-drawer") ? "flipbook_toc" : "flipbook_dock";
+
+    if (localStorage.getItem("frz_catalogue_lead")) {
+      trackFlipbookEvent("download_catalogue", { button_location: loc, returning_lead: true });
+      return;
+    }
+
+    e.preventDefault();
+    const dlg = document.createElement("dialog");
+    dlg.className = "fb-lead-dialog";
+    dlg.setAttribute("aria-label", "Download 2026 Export Catalogue");
+    dlg.innerHTML = `
+      <div class="fb-dlg-head">
+        <div>
+          <h3>Download 2026 Export Catalogue (PDF)</h3>
+          <p>393 FMCG products with barcodes, carton specs &amp; 20FT/40FT container loading.</p>
+        </div>
+        <button type="button" class="fb-dlg-close" aria-label="Close"><i class="fas fa-times"></i></button>
+      </div>
+      <form class="fb-dlg-body" id="fb-lead-form">
+        <div class="fb-form-grid">
+          <div class="fb-field"><label for="fb-name">Full Name *</label><input id="fb-name" name="name" required placeholder="Your full name"></div>
+          <div class="fb-field"><label for="fb-company">Company Name *</label><input id="fb-company" name="company" required placeholder="Company / Importer"></div>
+          <div class="fb-field"><label for="fb-email">Business Email *</label><input id="fb-email" name="email" type="email" required placeholder="name@company.com"></div>
+          <div class="fb-field"><label for="fb-country">Country *</label><input id="fb-country" name="country" required placeholder="e.g. Singapore, Hong Kong, EU"></div>
+        </div>
+        <button type="submit" class="fb-btn-submit"><i class="fas fa-file-pdf"></i> Unlock &amp; Download PDF</button>
+        <p class="fb-form-note">Fill once — future downloads unlock automatically on this device.</p>
+      </form>
+    `;
+    document.body.appendChild(dlg);
+    dlg.showModal();
+
+    dlg.addEventListener("click", (ev) => {
+      if (ev.target === dlg || ev.target.closest(".fb-dlg-close")) dlg.close();
+    });
+
+    dlg.querySelector("#fb-lead-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(ev.currentTarget);
+      const lead = {
+        type: "catalogue_download",
+        location: loc,
+        name: String(fd.get("name") || "").trim(),
+        company: String(fd.get("company") || "").trim(),
+        email: String(fd.get("email") || "").trim(),
+        country: String(fd.get("country") || "").trim(),
+      };
+      try {
+        localStorage.setItem("frz_catalogue_lead", JSON.stringify(lead));
+        const list = JSON.parse(localStorage.getItem("frz_submitted_leads") || "[]");
+        list.unshift({ ...lead, submittedAt: new Date().toISOString() });
+        localStorage.setItem("frz_submitted_leads", JSON.stringify(list.slice(0, 20)));
+      } catch {}
+
+      if (FLIPBOOK_LEAD_ENDPOINT) {
+        try {
+          await fetch(FLIPBOOK_LEAD_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(lead),
+          });
+        } catch {}
+      }
+
+      trackFlipbookEvent("download_catalogue", { button_location: loc, returning_lead: false });
+      dlg.close();
+      const a = document.createElement("a");
+      a.href = pdfHref;
+      a.download = "PT-Fortune-Reef-Zona-Product-Catalogue-2026.pdf";
+      a.target = "_blank";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("Downloading 2026 Product Catalogue PDF...");
+    });
+
+    dlg.addEventListener("close", () => dlg.remove());
+  });
+}
+
+document.addEventListener("DOMContentLoaded", initFlipbookTrackingAndGate);

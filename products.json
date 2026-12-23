@@ -11,7 +11,7 @@
   },
   {
     "id": 2,
-    "name": "Casablanca Body mlst Ungu 100 ml",
+    "name": "Casablanca Body Mist Ungu 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Ungu 100 ml.png",
     "isBestSeller": true,
@@ -21,7 +21,7 @@
   },
   {
     "id": 3,
-    "name": "Casablanca Halal mlst Night 100 ml",
+    "name": "Casablanca Halal Mist Night 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Halal Mist Night 100 ml.png",
     "isBestSeller": true,
@@ -196,7 +196,7 @@
     "image": "image/images/ABC Sambal Botol 130 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 25
   },
   {
@@ -296,7 +296,7 @@
     "image": "image/images/ABC Sambal Tomat 275 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 35
   },
   {
@@ -366,7 +366,7 @@
     "image": "image/images/Blue Band Serbaguna 200 g.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 65
   },
   {
@@ -411,7 +411,7 @@
   },
   {
     "id": 68,
-    "name": "Casablanca Body mlst Abu Abu 100 ml",
+    "name": "Casablanca Body Mist Abu Abu 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Abu Abu 100 ml.png",
     "isBestSeller": false,
@@ -421,7 +421,7 @@
   },
   {
     "id": 69,
-    "name": "Casablanca Body mlst Biru 100 ml",
+    "name": "Casablanca Body Mist Biru 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Biru 100 ml.png",
     "isBestSeller": false,
@@ -431,17 +431,17 @@
   },
   {
     "id": 70,
-    "name": "Casablanca Body mlst Biru Tua 100 ml",
+    "name": "Casablanca Body Mist Biru Tua 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Biru Tua 100 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 75
   },
   {
     "id": 71,
-    "name": "Casablanca Body mlst Hijau Tua 100 ml",
+    "name": "Casablanca Body Mist Hijau Tua 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Hijau Tua 100 ml.png",
     "isBestSeller": false,
@@ -451,7 +451,7 @@
   },
   {
     "id": 72,
-    "name": "Casablanca Body mlst Kuning 100 ml",
+    "name": "Casablanca Body Mist Kuning 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Kuning 100 ml.png",
     "isBestSeller": false,
@@ -461,7 +461,7 @@
   },
   {
     "id": 73,
-    "name": "Casablanca Body mlst Merah 100 ml",
+    "name": "Casablanca Body Mist Merah 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Merah 100 ml.png",
     "isBestSeller": false,
@@ -471,7 +471,7 @@
   },
   {
     "id": 74,
-    "name": "Casablanca Body mlst Orange 100 ml",
+    "name": "Casablanca Body Mist Orange 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Orange 100 ml.png",
     "isBestSeller": false,
@@ -481,7 +481,7 @@
   },
   {
     "id": 75,
-    "name": "Casablanca Body mlst Pink 100 ml",
+    "name": "Casablanca Body Mist Pink 100 ml",
     "category": "Personal Care",
     "image": "image/images/Casablanca Body Mist Pink 100 ml.png",
     "isBestSeller": false,
@@ -526,7 +526,7 @@
     "image": "image/images/Chitato Lite Chicken Onion 68 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 85
   },
   {
@@ -626,7 +626,7 @@
     "image": "image/images/Chocolatos Matcha Drink 24 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 95
   },
   {
@@ -686,7 +686,7 @@
     "image": "image/images/Coca Cola 1500 ml 1 5 Liter.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 10
   },
   {
@@ -746,7 +746,7 @@
     "image": "image/images/Dettol Body Wash Cool 12×500 Gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 40
   },
   {
@@ -886,7 +886,7 @@
     "image": "image/images/Emeron Shampo Hair Fall Control 170 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 15
   },
   {
@@ -956,7 +956,7 @@
     "image": "image/images/Esk Cg Amusing Vanilla 100 ml Btl.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 25
   },
   {
@@ -991,7 +991,7 @@
   },
   {
     "id": 214,
-    "name": "Eskulin Hjb B mlst Pink Blossom Btl 36x125 Ml",
+    "name": "Eskulin Hjb B Mist Pink Blossom Btl 36x125 Ml",
     "category": "Personal Care",
     "image": "image/images/Eskulin Hjb B Mist Pink Blossom Btl 36×125 Ml.png",
     "isBestSeller": false,
@@ -1116,7 +1116,7 @@
     "image": "image/images/Frisian Flag Vanilla 120×37 Gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 45
   },
   {
@@ -1196,7 +1196,7 @@
     "image": "image/images/Garnier Light Gentle Clarifying Foam 50 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 55
   },
   {
@@ -1236,7 +1236,7 @@
     "image": "image/images/Garnier Men Acno Fight Wasabi Foam 100 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 65
   },
   {
@@ -1296,7 +1296,7 @@
     "image": "image/images/Garnier Pure Active Matcha Foam 100 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 75
   },
   {
@@ -1386,7 +1386,7 @@
     "image": "image/images/Glade Car Fresh Wild Berries Refill 70 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 80
   },
   {
@@ -1516,7 +1516,7 @@
     "image": "image/images/Head Shoulders Smooth Silky Merah.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 5
   },
   {
@@ -1616,7 +1616,7 @@
     "image": "image/images/Hydro Coco 250 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 15
   },
   {
@@ -1646,7 +1646,7 @@
     "image": "image/images/Indomie Goreng Ayam Geprek 40×85 Gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 25
   },
   {
@@ -1736,7 +1736,7 @@
     "image": "image/images/Indomie Korean Spicy Ramyeon 83 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 35
   },
   {
@@ -1916,7 +1916,7 @@
     "image": "image/images/Kecap Bango Refill 520 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 55
   },
   {
@@ -1986,7 +1986,7 @@
     "image": "image/images/Khonguan Kogen Wafer Stick Strawberry.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 65
   },
   {
@@ -2126,7 +2126,7 @@
     "image": "image/images/Kopi Top Susu Gula Aren 3in1 20 × 6 × 27 g.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 85
   },
   {
@@ -2226,7 +2226,7 @@
     "image": "image/images/Larutan Cap Kaki 3 Ori 500 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 95
   },
   {
@@ -2346,7 +2346,7 @@
     "image": "image/images/Listerine Mw Fresh Citrus 250 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 20
   },
   {
@@ -2471,7 +2471,7 @@
   },
   {
     "id": 515,
-    "name": "Lovillea Parfum Body mlst Freshy Park 100mix6x12",
+    "name": "Lovillea Parfum Body Mist Freshy Park 100mix6x12",
     "category": "Personal Care",
     "image": "image/images/Lovillea Parfum Body Mist Freshy Park 100mlx6×12.png",
     "isBestSeller": false,
@@ -2481,7 +2481,7 @@
   },
   {
     "id": 516,
-    "name": "Lovillea Parfum Body mlst Fruity Movie 100mix6x12",
+    "name": "Lovillea Parfum Body Mist Fruity Movie 100mix6x12",
     "category": "Personal Care",
     "image": "image/images/Lovillea Parfum Body Mist Fruity Movie 100mlx6×12.png",
     "isBestSeller": false,
@@ -2491,7 +2491,7 @@
   },
   {
     "id": 517,
-    "name": "Lovillea Parfum Body mlst Vanilla Caf 100mix6x12 (2)",
+    "name": "Lovillea Parfum Body Mist Vanilla Caf 100mix6x12 (2)",
     "category": "Personal Care",
     "image": "image/images/Lovillea Parfum Body Mist Vanilla Caf 100mlx6×12 (2).png",
     "isBestSeller": false,
@@ -2501,7 +2501,7 @@
   },
   {
     "id": 518,
-    "name": "Lovillea Parfum Body mlst Vanilla Caf 100mix6x12",
+    "name": "Lovillea Parfum Body Mist Vanilla Caf 100mix6x12",
     "category": "Personal Care",
     "image": "image/images/Lovillea Parfum Body Mist Vanilla Caf 100mlx6×12.png",
     "isBestSeller": false,
@@ -2526,7 +2526,7 @@
     "image": "image/images/Lucido L Serum Boost Hair Fragrance Frosty Flower 100mlx4×12.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 50
   },
   {
@@ -2646,7 +2646,7 @@
     "image": "image/images/Masako Bumbu Ekstrak Daging Ayam 1 kg.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 70
   },
   {
@@ -2836,7 +2836,7 @@
     "image": "image/images/MILO Cube Pouch 20×25×2 7 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 5
   },
   {
@@ -2976,7 +2976,7 @@
     "image": "image/images/Nescafe Coffee Ready To Drink Black 220 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 25
   },
   {
@@ -3066,7 +3066,7 @@
     "image": "image/images/Nestle Combo Pack Koko Crunch.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 35
   },
   {
@@ -3166,7 +3166,7 @@
     "image": "image/images/Oatside Oat Milk Chocolate Caps.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 45
   },
   {
@@ -3266,7 +3266,7 @@
     "image": "image/images/Ovale Fac Lot P Lumi Yambean 200 ml Btl.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 55
   },
   {
@@ -3306,7 +3306,7 @@
     "image": "image/images/Pepsodent 190 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 65
   },
   {
@@ -3406,7 +3406,7 @@
     "image": "image/images/Pop Mie Rasa Ayam Bawang New Cup 75 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 75
   },
   {
@@ -3506,7 +3506,7 @@
     "image": "image/images/Pucelle De Luxe Body Spray Glitzy 150mlx48.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 85
   },
   {
@@ -3586,7 +3586,7 @@
     "image": "image/images/Pucelle Eau De Luxe Eau De Toilette Paris Romantic 100mlx24.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 95
   },
   {
@@ -3681,17 +3681,17 @@
   },
   {
     "id": 670,
-    "name": "Pucelle mlst Cologne Beautiful Vibes 72pcsx75 Ml",
+    "name": "Pucelle Mist Cologne Beautiful Vibes 72pcsx75 Ml",
     "category": "Personal Care",
     "image": "image/images/Pucelle Mist Cologne Beautiful Vibes 72pcsx75 Ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 10
   },
   {
     "id": 671,
-    "name": "Pucelle mlst Cologne Blooming Blossom 72pcsx75 Ml",
+    "name": "Pucelle Mist Cologne Blooming Blossom 72pcsx75 Ml",
     "category": "Personal Care",
     "image": "image/images/Pucelle Mist Cologne Blooming Blossom 72pcsx75 Ml.png",
     "isBestSeller": false,
@@ -3701,7 +3701,7 @@
   },
   {
     "id": 672,
-    "name": "Pucelle mlst Cologne Jolly Rhythm Purple 72pcsx75 Ml",
+    "name": "Pucelle Mist Cologne Jolly Rhythm Purple 72pcsx75 Ml",
     "category": "Personal Care",
     "image": "image/images/Pucelle Mist Cologne Jolly Rhythm Purple 72pcsx75 Ml.png",
     "isBestSeller": false,
@@ -3711,7 +3711,7 @@
   },
   {
     "id": 673,
-    "name": "Pucelle mlst Cologne Perpect Getaway 72pcsx75 Ml",
+    "name": "Pucelle Mist Cologne Perpect Getaway 72pcsx75 Ml",
     "category": "Personal Care",
     "image": "image/images/Pucelle Mist Cologne Perpect Getaway 72pcsx75 Ml.png",
     "isBestSeller": false,
@@ -3721,7 +3721,7 @@
   },
   {
     "id": 674,
-    "name": "Pucelle mlst Cologne Sparkling Love Pink 48pcsx150 Ml",
+    "name": "Pucelle Mist Cologne Sparkling Love Pink 48pcsx150 Ml",
     "category": "Personal Care",
     "image": "image/images/Pucelle Mist Cologne Sparkling Love Pink 48pcsx150 Ml.png",
     "isBestSeller": false,
@@ -3731,7 +3731,7 @@
   },
   {
     "id": 675,
-    "name": "Pucelle mlst Cologne Sparkling Love Pink 72pcsx75 Ml",
+    "name": "Pucelle Mist Cologne Sparkling Love Pink 72pcsx75 Ml",
     "category": "Personal Care",
     "image": "image/images/Pucelle Mist Cologne Sparkling Love Pink 72pcsx75 Ml.png",
     "isBestSeller": false,
@@ -3741,7 +3741,7 @@
   },
   {
     "id": 676,
-    "name": "Pucelle mlst Cologne Wavy Ocean Blue 48pcsx150 Ml",
+    "name": "Pucelle Mist Cologne Wavy Ocean Blue 48pcsx150 Ml",
     "category": "Personal Care",
     "image": "image/images/Pucelle Mist Cologne Wavy Ocean Blue 48pcsx150 Ml.png",
     "isBestSeller": false,
@@ -3751,7 +3751,7 @@
   },
   {
     "id": 677,
-    "name": "Pucelle mlst Cologne Wavy Ocean Blue 72pcsx75 Ml",
+    "name": "Pucelle Mist Cologne Wavy Ocean Blue 72pcsx75 Ml",
     "category": "Personal Care",
     "image": "image/images/Pucelle Mist Cologne Wavy Ocean Blue 72pcsx75 Ml.png",
     "isBestSeller": false,
@@ -3776,7 +3776,7 @@
     "image": "image/images/Qtela Bbq 60 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 20
   },
   {
@@ -3836,7 +3836,7 @@
     "image": "image/images/Rejoice Hijab Anti Dandruff.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 30
   },
   {
@@ -3926,7 +3926,7 @@
     "image": "image/images/Rexona Shower Clean 50 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 40
   },
   {
@@ -4016,7 +4016,7 @@
     "image": "image/images/Sariwangi Tea Asli 48 X 25 s X 1 85 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 60
   },
   {
@@ -4086,7 +4086,7 @@
     "image": "image/images/Sedaap Mie Goreng Isi 5 bag 90 gr 8×5×90 Gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 70
   },
   {
@@ -4146,7 +4146,7 @@
     "image": "image/images/Sensodyne Tp Repair Protect 100 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 80
   },
   {
@@ -4246,7 +4246,7 @@
     "image": "image/images/Sprite Soft Drink Pet 1500 ml.jpg.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 5
   },
   {
@@ -4336,7 +4336,7 @@
     "image": "image/images/Sukro Peanuts Coconut 95 gr.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 15
   },
   {
@@ -4426,7 +4426,7 @@
     "image": "image/images/Teh Botol Sosro Original 24×450mi.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 25
   },
   {
@@ -4526,7 +4526,7 @@
     "image": "image/images/Vaseline Hand Body Lotion Fresh Cool 200mlx18.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 35
   },
   {
@@ -4596,7 +4596,7 @@
     "image": "image/images/Windex Freshpump 500 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 45
   },
   {
@@ -4676,7 +4676,7 @@
     "image": "image/images/Yuri Porstex Blue Botol 1000 ml.png",
     "isBestSeller": false,
     "sales": "0",
-    "rating": 4.0,
+    "rating": 4,
     "reviewCount": 55
   },
   {

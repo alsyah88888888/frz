@@ -1221,3 +1221,107 @@ body.theme-dark .stage-arrow-btn {
     display: none;
   }
 }
+
+/* ========================================================
+   PDF LEAD CAPTURE DIALOG (FLIPBOOK)
+   ======================================================== */
+dialog.fb-lead-dialog {
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  width: min(520px, 100% - 28px);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+  color: #1e293b;
+}
+dialog.fb-lead-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+}
+.fb-dlg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 24px;
+  background: var(--frz-navy);
+  color: #fff;
+}
+.fb-dlg-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.fb-dlg-head p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+.fb-dlg-close {
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 1.05rem;
+  cursor: pointer;
+  padding: 4px;
+}
+.fb-dlg-body {
+  padding: 22px 24px;
+  background: #fff;
+}
+.fb-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fb-field label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+.fb-field input {
+  padding: 9px 11px;
+  border-radius: 7px;
+  border: 1.5px solid #cbd5e1;
+  font: inherit;
+  font-size: 0.84rem;
+  color: #0f172a;
+}
+.fb-field input:focus {
+  outline: none;
+  border-color: var(--frz-accent);
+}
+.fb-btn-submit {
+  margin-top: 16px;
+  width: 100%;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--frz-orange);
+  color: #1b1000;
+  font: 700 0.88rem/1.2 inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.fb-btn-submit:hover {
+  filter: brightness(1.06);
+}
+.fb-form-note {
+  margin: 10px 0 0;
+  font-size: 0.74rem;
+  color: #64748b;
+  text-align: center;
+}
+@media (max-width: 540px) {
+  .fb-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
