@@ -15,6 +15,7 @@ const PRODUCTS_PATH = path.join(ROOT, "products.json");
 const OUT_DIR = path.join(ROOT, "category");
 const SITEMAP_PATH = path.join(ROOT, "sitemap.xml");
 const SITE_URL = "https://www.fortunereefzona.com";
+const GTM_ID = "GTM-THSWFS3V";
 const GA4_ID = "G-6J5J18BJ95";
 
 const CATEGORY_COPY = {
@@ -140,6 +141,14 @@ function buildCategoryHTML(category, items, allCats) {
   return `<!doctype html>
 <html lang="en" data-base="../">
   <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=${GTM_ID}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '${GA4_ID}');
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${esc(meta.headline)} | PT Fortune Reef Zona</title>
@@ -154,14 +163,6 @@ function buildCategoryHTML(category, items, allCats) {
     <meta property="og:url" content="${canonical}" />
     <meta property="og:image" content="${SITE_URL}/image/header/2.jpg" />
     <link rel="icon" href="../image/Logo.png" type="image/png" />
-    <!-- Google Analytics 4 (Replace ${GA4_ID} with your GA4 Measurement ID) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '${GA4_ID}');
-    </script>
     <script type="application/ld+json">${JSON.stringify(itemListSchema)}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
