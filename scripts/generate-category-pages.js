@@ -15,7 +15,7 @@ const PRODUCTS_PATH = path.join(ROOT, "products.json");
 const OUT_DIR = path.join(ROOT, "category");
 const SITEMAP_PATH = path.join(ROOT, "sitemap.xml");
 const SITE_URL = "https://www.fortunereefzona.com";
-const GA4_ID = "G-XXXXXXXXXX";
+const GA4_ID = "G-6J5J18BJ95";
 
 const CATEGORY_COPY = {
   Beverages: {
