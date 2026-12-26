@@ -1,0 +1,16 @@
+# ----------------------------------------
+# PT Fortune Reef Zona - GA4 Sample Export (Geo & Channel)
+# Replace this sample file with your real GA4 CSV export
+# ----------------------------------------
+Country,City,First user primary channel group,Active users,Sessions,Engaged sessions,Average engagement time per active user
+Indonesia,Jakarta,Organic Search,18,22,19,84
+Indonesia,Bekasi,Direct,6,8,5,45
+Hong Kong,Hong Kong,Organic Search,5,7,6,112
+Singapore,Singapore,Organic Search,4,5,4,96
+Singapore,Singapore,Direct,3,3,0,2
+United States,Ashburn,Direct,8,8,0,1
+United States,Los Angeles,Organic Search,3,4,3,78
+Netherlands,Rotterdam,Referral,2,3,3,135
+Germany,Hamburg,Organic Search,2,2,2,91
+China,Shanghai,Referral,2,2,2,64
+Grand total,,,53,64,44,68

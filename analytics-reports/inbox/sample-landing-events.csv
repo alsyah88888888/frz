@@ -1,0 +1,14 @@
+# ----------------------------------------
+# PT Fortune Reef Zona - GA4 Sample Export (Landing Pages & Events)
+# Replace this sample file with your real GA4 CSV export
+# ----------------------------------------
+Landing page + query string,Event name,Active users,Engaged sessions,Average engagement time per active user,Event count
+/,page_view,38,24,52,58
+/flipbook.html,download_catalogue,9,8,142,4
+/products.html,search_product,11,10,118,16
+/products.html,add_to_quote,5,5,130,7
+/products.html,click_whatsapp,4,4,95,4
+/products.html,submit_rfq,2,2,165,2
+/category/cooking-and-food.html,page_view,6,5,88,9
+/index.html,page_view,3,2,30,4
+/?gtm_latency=1,page_view,2,0,1,2

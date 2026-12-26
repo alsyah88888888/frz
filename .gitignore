@@ -1,0 +1,12 @@
+# Secrets & API credentials (never commit)
+ga4-key.json
+.env
+.env.*
+
+# Private GA4 exports & generated briefs (keep sample CSVs & README)
+analytics-reports/inbox/*.csv
+!analytics-reports/inbox/sample-*.csv
+analytics-reports/output/
+
+# OS files
+.DS_Store
